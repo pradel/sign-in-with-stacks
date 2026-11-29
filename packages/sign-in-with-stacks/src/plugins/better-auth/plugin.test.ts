@@ -20,8 +20,7 @@ async function createTestInstance(
   authOptions?: Partial<Omit<Parameters<typeof betterAuth>[0], "database">>,
 ) {
   const database = new DatabaseSync(":memory:");
-
-  const auth = betterAuth({
+  const options = {
     baseURL: "http://localhost:3000",
     database,
     emailAndPassword: { enabled: false },
@@ -35,15 +34,14 @@ async function createTestInstance(
         },
       ),
     ],
-  });
+  };
 
-  const { runMigrations } = await getMigrations({
-    ...auth.options,
-    database,
-  });
+  // Better Auth checks the database schema as soon as it initializes, so the
+  // tables must exist before `betterAuth` is called.
+  const { runMigrations } = await getMigrations(options);
   await runMigrations();
 
-  return auth;
+  return betterAuth(options);
 }
 
 async function getNonceFromApi(auth: TestAuth) {
