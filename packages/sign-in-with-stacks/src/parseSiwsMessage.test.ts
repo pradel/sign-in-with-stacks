@@ -100,6 +100,108 @@ Issued At: 2023-02-01T00:00:00.000Z`;
   );
 });
 
+test("behavior: statement with a line break", () => {
+  // The statement must be one line, or the parsed fields omit text the user
+  // signed. The last two cases end the statement with one line break instead
+  // of a blank line.
+  const statements = [
+    "foo\nURI: https://evil.example\n",
+    "foo\rURI: https://evil.example\n",
+    "foo\u2028URI: https://evil.example\n",
+    "foo\u2029URI: https://evil.example\n",
+    "foo\n\nbar\n",
+    "foo\u2028URI: https://evil.example",
+    "foo\rURI: https://evil.example",
+  ];
+
+  const parsed = statements.map((statement) =>
+    parseSiwsMessage(`example.com wants you to sign in with your Stacks account:
+SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173
+
+${statement}
+URI: https://example.com/path
+Version: 1
+Chain ID: 1
+Nonce: foobarbaz
+Issued At: 2023-02-01T00:00:00.000Z`),
+  );
+
+  expect(parsed).toMatchInlineSnapshot(`
+    [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+    ]
+  `);
+});
+
+test("behavior: fields written in the statement", () => {
+  // Without the line-break check, these fields were parsed in place of the
+  // real ones below them.
+  const message = `example.com wants you to sign in with your Stacks account:
+SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173
+
+Hi
+URI: https://evil.example
+Version: 1
+Chain ID: 2147483648
+Nonce: attackernonce
+Issued At: 2023-02-01T00:00:00.000Z
+
+URI: https://example.com/path
+Version: 1
+Chain ID: 1
+Nonce: foobarbaz
+Issued At: 2023-02-01T00:00:00.000Z`;
+  expect(parseSiwsMessage(message)).toMatchInlineSnapshot("{}");
+});
+
+test("behavior: text after the suffix", () => {
+  // Out-of-order or unknown lines would otherwise be dropped from the parsed
+  // fields, so a signed `Expiration Time` after `Not Before` was ignored.
+  const suffixes = [
+    "Not Before: 2022-03-17T12:45:13.610Z\nExpiration Time: 2023-03-17T12:45:13.610Z",
+    "Resources:\n- https://example.com/foo\nRequest ID: some_id",
+    "Request ID: some_id\nFoo: bar",
+    "Request ID: some_id\n",
+  ];
+
+  const parsed = suffixes.map((suffix) =>
+    parseSiwsMessage(`example.com wants you to sign in with your Stacks account:
+SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173
+
+
+URI: https://example.com/path
+Version: 1
+Chain ID: 1
+Nonce: foobarbaz
+Issued At: 2022-03-17T12:45:13.610Z
+${suffix}`),
+  );
+
+  expect(parsed).toMatchInlineSnapshot(`
+    [
+      {},
+      {},
+      {},
+      {},
+    ]
+  `);
+});
+
+test("behavior: long input without a suffix parses in linear time", () => {
+  // Unanchored, each `URI: ` restarted the match and scanned to the end of the
+  // line, so this input took seconds.
+  const message = "URI: aaaaa ".repeat(20_000);
+  const start = performance.now();
+  expect(parseSiwsMessage(message)).toMatchInlineSnapshot("{}");
+  expect(performance.now() - start).toBeLessThan(1_000);
+});
+
 test("behavior: with expirationTime", () => {
   const message = `https://example.com wants you to sign in with your Stacks account:
 SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173

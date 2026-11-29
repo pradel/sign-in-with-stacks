@@ -25,8 +25,26 @@ function parseSiwsDateTime(value: string): Date {
 export function parseSiwsMessage(
   message: string,
 ): Prettify<ExactPartial<SiwsMessage>> {
-  const { scheme, statement, ...prefix } = (message.match(prefixRegex)
-    ?.groups ?? {}) as {
+  const prefixMatch = message.match(prefixRegex);
+  const suffixMatch = message.match(suffixRegex);
+  // A statement with a line break skips the optional `statement` group, so
+  // check the text between the blank line after the address and the suffix.
+  // Otherwise fields written in the statement would be parsed in place of the
+  // real ones.
+  if (prefixMatch && suffixMatch) {
+    const section = message
+      .slice(message.indexOf("\n\n") + 2, suffixMatch.index)
+      .replace(/\n\n?$/, "");
+    if (/[\r\n\u2028\u2029]/.test(section)) return {};
+  }
+  // Text after the suffix is out of order or not part of SIWS (such as an
+  // `Expiration Time` after `Not Before`), so the parsed fields would omit it.
+  if (
+    suffixMatch &&
+    suffixMatch.index! + suffixMatch[0].length !== message.length
+  )
+    return {};
+  const { scheme, statement, ...prefix } = (prefixMatch?.groups ?? {}) as {
     address: string;
     domain: string;
     scheme?: string;
@@ -40,7 +58,7 @@ export function parseSiwsMessage(
     requestId,
     resources: resources_,
     ...suffix
-  } = (message.match(suffixRegex)?.groups ?? {}) as {
+  } = (suffixMatch?.groups ?? {}) as {
     chainId: string;
     expirationTime?: string;
     issuedAt?: string;
@@ -76,5 +94,7 @@ const prefixRegex =
   /^(?:(?<scheme>[a-zA-Z][a-zA-Z0-9+\-.]*):\/\/)?(?<domain>[a-zA-Z0-9+-.]*(?::[0-9]{1,5})?) (?:wants you to sign in with your Stacks account:\n)(?<address>S[A-Z0-9]+)\n\n(?:(?<statement>.*)\n\n)?/;
 
 // https://regexr.com/80gf9
+// Anchored to a line start so that a long input without a match takes linear,
+// not quadratic, time.
 const suffixRegex =
-  /(?:URI: (?<uri>.+))\n(?:Version: (?<version>.+))\n(?:Chain ID: (?<chainId>\d+))\n(?:Nonce: (?<nonce>[a-zA-Z0-9]+))\n(?:Issued At: (?<issuedAt>.+))(?:\nExpiration Time: (?<expirationTime>.+))?(?:\nNot Before: (?<notBefore>.+))?(?:\nRequest ID: (?<requestId>.*))?(?:\nResources:(?<resources>(?:\n- .+)*))?/;
+  /^(?:URI: (?<uri>.+))\n(?:Version: (?<version>.+))\n(?:Chain ID: (?<chainId>\d+))\n(?:Nonce: (?<nonce>[a-zA-Z0-9]+))\n(?:Issued At: (?<issuedAt>.+))(?:\nExpiration Time: (?<expirationTime>.+))?(?:\nNot Before: (?<notBefore>.+))?(?:\nRequest ID: (?<requestId>.*))?(?:\nResources:(?<resources>(?:\n- .+)*))?/m;
