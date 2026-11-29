@@ -19,7 +19,6 @@ export default defineConfig({
       files: ["examples/**"],
       rules: {
         "eslint/no-console": "off",
-        "eslint/object-shorthand": "off",
         "import/consistent-type-specifier-style": "off",
         "typescript/no-floating-promises": "off",
         "typescript/no-misused-promises": "off",

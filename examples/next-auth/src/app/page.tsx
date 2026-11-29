@@ -38,7 +38,7 @@ export default function Home() {
 
     signIn("credentials", {
       address: stxAddress.address,
-      message: message,
+      message,
       signature: signResult.signature,
       redirect: false,
       callbackUrl: "/",
