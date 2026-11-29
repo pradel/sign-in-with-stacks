@@ -418,7 +418,7 @@ export const siws = (options: SIWSPluginOptions) => {
 
             await setSessionCookie(ctx, { session, user });
 
-            return ctx.json({
+            return await ctx.json({
               token: session.token,
               success: true,
               user: {
