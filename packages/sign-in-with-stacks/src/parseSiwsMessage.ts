@@ -94,21 +94,32 @@ export function parseSiwsMessage(
     uri: string;
     version: "1";
   };
-  const resources = resources_?.split("\n- ").slice(1);
-  return {
-    ...prefix,
-    ...suffix,
-    ...(chainId ? { chainId: Number(chainId) } : {}),
-    ...(expirationTime
-      ? { expirationTime: parseSiwsDateTime(expirationTime) }
-      : {}),
-    ...(issuedAt ? { issuedAt: parseSiwsDateTime(issuedAt) } : {}),
-    ...(notBefore ? { notBefore: parseSiwsDateTime(notBefore) } : {}),
-    ...(requestId !== undefined ? { requestId } : {}),
-    ...(resources ? { resources } : {}),
-    ...(scheme ? { scheme } : {}),
-    ...(statement !== undefined ? { statement } : {}),
-  };
+  const parsed: Prettify<ExactPartial<SiwsMessage>> = { ...prefix, ...suffix };
+  if (chainId) {
+    parsed.chainId = Number(chainId);
+  }
+  if (expirationTime) {
+    parsed.expirationTime = parseSiwsDateTime(expirationTime);
+  }
+  if (issuedAt) {
+    parsed.issuedAt = parseSiwsDateTime(issuedAt);
+  }
+  if (notBefore) {
+    parsed.notBefore = parseSiwsDateTime(notBefore);
+  }
+  if (requestId !== undefined) {
+    parsed.requestId = requestId;
+  }
+  if (resources_ !== undefined) {
+    parsed.resources = resources_.split("\n- ").slice(1);
+  }
+  if (scheme) {
+    parsed.scheme = scheme;
+  }
+  if (statement !== undefined) {
+    parsed.statement = statement;
+  }
+  return parsed;
 }
 
 // https://regexr.com/80gdj

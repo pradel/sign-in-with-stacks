@@ -72,10 +72,8 @@ function createMessage(options: {
     nonce: options.nonce,
     uri: "http://localhost:3000",
     version: "1",
-    ...(options.expirationTime
-      ? { expirationTime: options.expirationTime }
-      : {}),
-    ...(options.notBefore ? { notBefore: options.notBefore } : {}),
+    expirationTime: options.expirationTime,
+    notBefore: options.notBefore,
   });
 }
 
@@ -126,9 +124,9 @@ async function signIn(
   const nonce = await getNonceFromApi(auth);
   const message = createMessage({
     nonce,
-    ...(options?.address !== undefined ? { address: options.address } : {}),
-    ...(options?.chainId !== undefined ? { chainId: options.chainId } : {}),
-    ...(options?.domain !== undefined ? { domain: options.domain } : {}),
+    address: options?.address,
+    chainId: options?.chainId,
+    domain: options?.domain,
   });
   const signature = signMessage(
     message,
@@ -137,7 +135,7 @@ async function signIn(
   return verifyWithApi(auth, {
     message,
     signature,
-    ...(options?.email !== undefined ? { email: options.email } : {}),
+    email: options?.email,
   });
 }
 
