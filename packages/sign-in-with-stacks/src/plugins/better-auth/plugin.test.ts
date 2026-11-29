@@ -96,6 +96,29 @@ async function postJson(auth: TestAuth, path: string, body: RequestBody) {
   );
 }
 
+class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string | undefined,
+  ) {
+    super(message);
+  }
+}
+
+// Returns the ApiError a request fails with, so a test can check it.
+async function expectApiError(request: Promise<unknown>): Promise<ApiError> {
+  try {
+    await request;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return error;
+    }
+    throw error;
+  }
+  throw new Error("Expected the request to fail");
+}
+
 async function verifyWithApi(
   auth: TestAuth,
   body: { message: string; signature: string; email?: string },
@@ -103,11 +126,11 @@ async function verifyWithApi(
   const res = await postJson(auth, "/siws/verify", body);
   const json = await res.json();
   if (!res.ok) {
-    throw Object.assign(new Error(json.message ?? "Verification failed"), {
-      status: res.status,
-      code: json.code,
-      body: json,
-    });
+    throw new ApiError(
+      json.message ?? "Verification failed",
+      res.status,
+      json.code,
+    );
   }
   return json as {
     token: string;
@@ -342,8 +365,8 @@ describe("verify endpoint", () => {
     const message = createMessage({ nonce });
     const signature = signMessage("wrong message", account.privateKey);
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
   });
@@ -375,7 +398,7 @@ describe("verify endpoint", () => {
       verifyMessage: async () => false,
     });
 
-    const error = await signIn(auth).catch((e) => e);
+    const error = await expectApiError(signIn(auth));
     expect(error.status).toBe(401);
   });
 
@@ -384,8 +407,8 @@ describe("verify endpoint", () => {
     const message = createMessage({ nonce: "UnknownNonce12345678" });
     const signature = signMessage(message, account.privateKey);
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
     expect(error.code).toBe("UNAUTHORIZED_INVALID_OR_EXPIRED_NONCE");
@@ -414,8 +437,8 @@ describe("verify endpoint", () => {
         }).replace("Nonce: ValidNonce12345678", `Nonce: ${nonce}`);
         const signature = signMessage(message, account.privateKey);
 
-        const error = await verifyWithApi(auth, { message, signature }).catch(
-          (e) => e,
+        const error = await expectApiError(
+          verifyWithApi(auth, { message, signature }),
         );
         expect(error.status).toBe(401);
         expect(error.code).toBe("UNAUTHORIZED_SIWS_MESSAGE_MISMATCH");
@@ -435,8 +458,8 @@ describe("verify endpoint", () => {
     );
     const signature = signMessage(message, account.privateKey);
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
     expect(error.code).toBe("UNAUTHORIZED_SIWS_MESSAGE_MISMATCH");
@@ -484,8 +507,8 @@ describe("verify endpoint", () => {
 
     await verifyWithApi(auth, { message, signature });
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
     expect(error.code).toBe("UNAUTHORIZED_INVALID_OR_EXPIRED_NONCE");
@@ -533,8 +556,8 @@ describe("verify endpoint", () => {
     const message = createMessage({ nonce });
     const signature = signMessage(message, account.privateKey);
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
     expect(error.code).toBe("UNAUTHORIZED_INVALID_OR_EXPIRED_NONCE");
@@ -549,8 +572,8 @@ describe("verify endpoint", () => {
     const message = createMessage({ nonce, domain: "other.example.com" });
     const signature = signMessage(message, account.privateKey);
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
     expect(error.code).toBe("UNAUTHORIZED_SIWS_MESSAGE_MISMATCH");
@@ -565,8 +588,8 @@ describe("verify endpoint", () => {
     );
     const signature = signMessage(message, account.privateKey);
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
     expect(error.code).toBe("UNAUTHORIZED_SIWS_MESSAGE_MISMATCH");
@@ -577,8 +600,8 @@ describe("verify endpoint", () => {
     const message = "gm, please sign this to continue";
     const signature = signMessage(message, account.privateKey);
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
     expect(error.code).toBe("UNAUTHORIZED_SIWS_MESSAGE_MISMATCH");
@@ -593,8 +616,8 @@ describe("verify endpoint", () => {
     });
     const signature = signMessage(message, account.privateKey);
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
     expect(error.code).toBe("UNAUTHORIZED_SIWS_MESSAGE_EXPIRED");
@@ -609,8 +632,8 @@ describe("verify endpoint", () => {
     });
     const signature = signMessage(message, account.privateKey);
 
-    const error = await verifyWithApi(auth, { message, signature }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      verifyWithApi(auth, { message, signature }),
     );
     expect(error.status).toBe(401);
     expect(error.code).toBe("UNAUTHORIZED_SIWS_MESSAGE_NOT_YET_VALID");
@@ -628,10 +651,12 @@ describe("verify endpoint", () => {
     const unrelated = "Approve the transfer of 1 STX";
     const signature = signMessage(unrelated, account.privateKey);
 
-    const error = await verifyWithApi(auth, {
-      message: unrelated,
-      signature,
-    }).catch((e) => e);
+    const error = await expectApiError(
+      verifyWithApi(auth, {
+        message: unrelated,
+        signature,
+      }),
+    );
     expect(error.status).toBe(401);
 
     const sessionsAfter = await ctx.adapter.findMany({ model: "session" });
@@ -839,8 +864,8 @@ describe("email handling", () => {
       },
     );
 
-    const error = await signIn(auth, { email: "siws@example.com" }).catch(
-      (e) => e,
+    const error = await expectApiError(
+      signIn(auth, { email: "siws@example.com" }),
     );
     expect(error.code).toBe("siws_blocked");
     expect(error.message).toBe("SIWS sign-up is not allowed");
