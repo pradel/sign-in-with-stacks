@@ -308,9 +308,9 @@ describe("verify endpoint", () => {
   });
 
   test.each([
-    ["O", (address: string) => address.replace(/0/g, "O")],
-    ["I", (address: string) => address.replace(/1/g, "I")],
-    ["L", (address: string) => address.replace(/1/g, "L")],
+    ["O", (address: string) => address.replaceAll("0", "O")],
+    ["I", (address: string) => address.replaceAll("1", "I")],
+    ["L", (address: string) => address.replaceAll("1", "L")],
   ])(
     "stores and returns the canonical address for a %s spelling",
     async (_name, toVariant) => {

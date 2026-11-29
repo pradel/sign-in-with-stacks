@@ -277,7 +277,7 @@ test("behavior: invalid address", () => {
 });
 
 test("behavior: canonicalizes equivalent address spellings", () => {
-  const variant = message.address.replace(/0/g, "O");
+  const variant = message.address.replaceAll("0", "O");
   expect(variant).not.toBe(message.address);
 
   const result = createSiwsMessage({ ...message, address: variant });

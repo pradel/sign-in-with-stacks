@@ -93,7 +93,7 @@ test("behavior: confusable address spelling verifies against the signer", async 
   });
   const message = canonicalMessage.replace(
     account.address,
-    account.address.replace(/0/g, "O"),
+    account.address.replaceAll("0", "O"),
   );
 
   const hash = hashMessage(message);

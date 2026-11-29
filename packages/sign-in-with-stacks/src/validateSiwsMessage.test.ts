@@ -54,7 +54,7 @@ test("behavior: equivalent address spelling matches expected address", () => {
       address: message.address,
       message: {
         ...message,
-        address: message.address.replace(/0/g, "O"),
+        address: message.address.replaceAll("0", "O"),
       },
     }),
   ).toBeTruthy();

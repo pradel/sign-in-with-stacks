@@ -5,10 +5,6 @@ export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
   ignorePatterns: cloudflare.ignorePatterns,
-  rules: {
-    // Temporarily off while the codebase is migrated to the preset.
-    "unicorn/prefer-string-replace-all": "off",
-  },
   overrides: [
     {
       files: ["**/*.test.ts"],
