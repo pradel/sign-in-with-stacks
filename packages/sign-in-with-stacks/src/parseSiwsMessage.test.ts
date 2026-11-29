@@ -56,6 +56,21 @@ Issued At: 2023-02-01T00:00:00.000Z`;
   expect(parsed.domain).toBeUndefined();
 });
 
+test("behavior: domain with a comma is not a domain", () => {
+  // `[a-zA-Z0-9+-.]` reads `+-.` as a range (+ , - .), which also matches `,`.
+  const message = `ex,ample.com wants you to sign in with your Stacks account:
+SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173
+
+URI: https://example.com/path
+Version: 1
+Chain ID: 1
+Nonce: foobarbaz
+Issued At: 2023-02-01T00:00:00.000Z`;
+  const parsed = parseSiwsMessage(message);
+  expect(parsed.domain).toBeUndefined();
+  expect(parsed.address).toBeUndefined();
+});
+
 test("behavior: schemes using the punctuation RFC 3986 does allow", () => {
   for (const scheme of ["https", "a+b", "a-b", "a.b"]) {
     const message = `${scheme}://example.com wants you to sign in with your Stacks account:
