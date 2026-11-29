@@ -14,5 +14,18 @@ export default defineConfig({
         "typescript/no-unsafe-type-assertion": "off",
       },
     },
+    {
+      // Temporarily off while the examples are migrated to the preset.
+      files: ["examples/**"],
+      rules: {
+        "eslint/no-console": "off",
+        "eslint/object-shorthand": "off",
+        "import/consistent-type-specifier-style": "off",
+        "typescript/no-floating-promises": "off",
+        "typescript/no-misused-promises": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "unicorn/consistent-function-scoping": "off",
+      },
+    },
   ],
 });

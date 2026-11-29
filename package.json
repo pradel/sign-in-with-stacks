@@ -1,11 +1,12 @@
 {
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@11.6.0",
   "scripts": {
     "build": "turbo run build",
     "check-types": "turbo run check-types",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
+    "lint": "oxlint . && turbo run lint",
     "test": "turbo run test",
     "format": "prettier --write --ignore-unknown .",
     "format:check": "prettier --check --ignore-unknown .",
@@ -17,8 +18,11 @@
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.0.3",
+    "@cloudflare/oxlint-config": "0.2.0",
     "lefthook": "2.1.14",
+    "oxlint": "1.95.0",
     "prettier": "3.9.9",
+    "tsrs": "7.1.0-beta.tsrs5",
     "turbo": "2.11.4"
   }
 }
