@@ -91,11 +91,11 @@ The `createSiwsMessage` function accepts the following parameters:
 | `nonce`          | `string`   | Yes      | A random string to prevent replay attacks (min 8 alphanumeric characters) |
 | `uri`            | `string`   | Yes      | RFC 3986 URI referring to the resource that is the subject of the signing |
 | `version`        | `"1"`      | Yes      | The current version of the SIWS message (must be `"1"`)                   |
-| `statement`      | `string`   | No       | A human-readable message the user will sign                               |
+| `statement`      | `string`   | No       | A human-readable message the user will sign (no line breaks)              |
 | `expirationTime` | `Date`     | No       | When the signed message is no longer valid                                |
 | `issuedAt`       | `Date`     | No       | When the message was generated (defaults to current time)                 |
 | `notBefore`      | `Date`     | No       | When the signed message will become valid                                 |
-| `requestId`      | `string`   | No       | A system-specific identifier for the sign-in request                      |
+| `requestId`      | `string`   | No       | A system-specific identifier for the sign-in request (no line breaks)     |
 | `resources`      | `string[]` | No       | List of URIs the user wishes to have resolved during authentication       |
 | `scheme`         | `string`   | No       | RFC 3986 URI scheme of the origin of the request                          |
 
