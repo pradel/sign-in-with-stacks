@@ -77,11 +77,16 @@ function createMessage(options: {
   });
 }
 
-async function postJson(
-  auth: TestAuth,
-  path: string,
-  body: Record<string, unknown>,
-) {
+// The fields the tests send, including ones the endpoints must reject.
+type RequestBody = {
+  message?: string;
+  signature?: string;
+  email?: string | undefined;
+  walletAddress?: string;
+  chainId?: number;
+};
+
+async function postJson(auth: TestAuth, path: string, body: RequestBody) {
   return auth.handler(
     new Request(`http://localhost:3000/api/auth${path}`, {
       method: "POST",
