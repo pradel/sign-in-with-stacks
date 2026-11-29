@@ -1,9 +1,0 @@
-node_modules
-dist
-build
-.turbo
-pnpm-lock.yaml
-*.log
-.next
-.vitepress
-repos

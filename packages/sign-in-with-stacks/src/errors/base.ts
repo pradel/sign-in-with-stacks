@@ -3,11 +3,7 @@ type ErrorConfig = {
 };
 
 let errorConfig: ErrorConfig = {
-  getDocsUrl: ({
-    docsBaseUrl,
-    docsPath = "",
-    docsSlug,
-  }: BaseErrorParameters) =>
+  getDocsUrl: ({ docsBaseUrl, docsPath = "", docsSlug }: BaseErrorParameters) =>
     docsPath
       ? `${docsBaseUrl ?? "https://viem.sh"}${docsPath}${
           docsSlug ? `#${docsSlug}` : ""
@@ -25,28 +21,33 @@ type BaseErrorParameters = {
   docsBaseUrl?: string | undefined;
   docsPath?: string | undefined;
   docsSlug?: string | undefined;
-  metaMessages?: string[] | undefined;
+  metaMessages?: Array<string> | undefined;
   name?: string | undefined;
 };
 
 export type BaseErrorType = BaseError & { name: "BaseError" };
 export class BaseError extends Error {
-  details: string;
+  details: string | undefined;
   docsPath?: string | undefined;
-  metaMessages?: string[] | undefined;
+  metaMessages?: Array<string> | undefined;
   shortMessage: string;
 
   override name = "BaseError";
 
   constructor(shortMessage: string, args: BaseErrorParameters = {}) {
     const details = (() => {
-      if (args.cause instanceof BaseError) return args.cause.details;
-      if (args.cause?.message) return args.cause.message;
-      return args.details!;
+      if (args.cause instanceof BaseError) {
+        return args.cause.details;
+      }
+      if (args.cause?.message) {
+        return args.cause.message;
+      }
+      return args.details;
     })();
     const docsPath = (() => {
-      if (args.cause instanceof BaseError)
+      if (args.cause instanceof BaseError) {
         return args.cause.docsPath || args.docsPath;
+      }
       return args.docsPath;
     })();
     const docsUrl = errorConfig.getDocsUrl?.({ ...args, docsPath });
@@ -73,23 +74,19 @@ export class BaseError extends Error {
 
   walk(): Error;
   walk(fn: (err: unknown) => boolean): Error | null;
-  // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-  walk(fn?: any): any {
+  walk(fn?: (err: unknown) => boolean): Error | null {
     return walk(this, fn);
   }
 }
 
-function walk(
-  err: unknown,
-  fn?: ((err: unknown) => boolean) | undefined,
-): unknown {
-  if (fn?.(err)) return err;
-  if (
-    err &&
-    typeof err === "object" &&
-    "cause" in err &&
-    err.cause !== undefined
-  )
+// Follows `cause` through nested errors. A cause that is not an `Error` ends the
+// walk, so the result is always an `Error` (or `null` when `fn` matches none).
+function walk(err: Error, fn?: (err: unknown) => boolean): Error | null {
+  if (fn?.(err)) {
+    return err;
+  }
+  if (err.cause instanceof Error) {
     return walk(err.cause, fn);
+  }
   return fn ? null : err;
 }

@@ -9,7 +9,7 @@ export class SiwsInvalidMessageFieldError extends BaseError {
     metaMessages,
   }: {
     field: string;
-    metaMessages?: string[] | undefined;
+    metaMessages?: Array<string> | undefined;
   }) {
     super(`Invalid Sign-In with Stacks message field "${field}".`, {
       metaMessages,

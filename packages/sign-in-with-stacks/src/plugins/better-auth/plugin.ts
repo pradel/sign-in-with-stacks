@@ -3,12 +3,12 @@ import type { BetterAuthPlugin, InferOptionSchema, User } from "better-auth";
 import { APIError, createAuthEndpoint, isAPIError } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 import { mergeSchema } from "better-auth/db";
-import * as z from "zod";
+import { z } from "zod";
 import { generateSiwsNonce, verifySiwsMessage } from "../../index.js";
 import { parseSiwsMessage } from "../../parseSiwsMessage.js";
 import { getAddress, isAddress } from "../../utils.js";
 import { PACKAGE_VERSION } from "../../version.js";
-import { schema, type WalletAddressSchema } from "./schema.js";
+import { schema } from "./schema.js";
 import type {
   ResolveProfileArgs,
   ResolveProfileResult,
@@ -35,10 +35,12 @@ export interface SIWSPluginOptions {
   getNonce?: () => Promise<string>;
   // Function to verify the SIWS message signature. Defaults to the built-in Stacks verifier
   verifyMessage?:
-    ((args: SIWSVerifyMessageArgs) => Promise<boolean>) | undefined;
+    | ((args: SIWSVerifyMessageArgs) => Promise<boolean>)
+    | undefined;
   // Function to resolve a display name and avatar for a new wallet user
   resolveProfile?:
-    ((args: ResolveProfileArgs) => Promise<ResolveProfileResult>) | undefined;
+    | ((args: ResolveProfileArgs) => Promise<ResolveProfileResult>)
+    | undefined;
   // Custom schema for the plugin's walletAddress table
   schema?: InferOptionSchema<typeof schema> | undefined;
 }
@@ -50,7 +52,7 @@ const SIWS_NONCE_MAX_LENGTH =
   VERIFICATION_IDENTIFIER_MAX_LENGTH -
   SIWS_VERIFICATION_IDENTIFIER_PREFIX.length;
 const SIWS_NONCE_ALPHANUMERIC_REGEX = /^[a-zA-Z0-9]+$/;
-const SIWS_MAX_CHAIN_ID = 4294967295;
+const SIWS_MAX_CHAIN_ID = 4_294_967_295;
 // The verify endpoint parses the message before any authentication, so its
 // length is bounded. A SIWS message is usually under 1,000 characters; this
 // leaves room for a long statement and many resources. A Stacks RSV signature
@@ -90,7 +92,7 @@ export const siws = (options: SIWSPluginOptions) => {
   return {
     id: "siws",
     version: PACKAGE_VERSION,
-    schema: mergeSchema(schema, options?.schema) as WalletAddressSchema,
+    schema: mergeSchema(schema, options?.schema),
     endpoints: {
       nonce: createAuthEndpoint(
         "/siws/nonce",
@@ -418,7 +420,7 @@ export const siws = (options: SIWSPluginOptions) => {
 
             await setSessionCookie(ctx, { session, user });
 
-            return ctx.json({
+            return await ctx.json({
               token: session.token,
               success: true,
               user: {
@@ -428,7 +430,9 @@ export const siws = (options: SIWSPluginOptions) => {
               },
             });
           } catch (error) {
-            if (isAPIError(error)) throw error;
+            if (isAPIError(error)) {
+              throw error;
+            }
             throw new APIError("UNAUTHORIZED", {
               message: "Something went wrong. Please try again later.",
               error: error instanceof Error ? error.message : "Unknown error",

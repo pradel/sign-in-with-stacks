@@ -15,24 +15,23 @@ jobs:
       contents: write
       id-token: write # Required for OIDC
       pull-requests: write
+    env:
+      # The release PR commit is generated; don't run the pre-commit hook on it.
+      VP_GIT_HOOKS: "0"
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - name: Setup Vite+ and Node.js
+        uses: voidzero-dev/setup-vp@v1.22.0
         with:
           node-version: 24
-          cache: "pnpm"
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
 
       - name: Build
-        run: pnpm build
+        run: vp run build
 
       - name: Create Release Pull Request
         uses: changesets/action@v2

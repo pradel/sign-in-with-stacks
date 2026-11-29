@@ -5,55 +5,53 @@ import { STACKS_MAINNET } from "@stacks/network";
 import { createSiwsMessage } from "sign-in-with-stacks";
 import { authClient } from "@/lib/auth-client";
 
+async function handleConnect() {
+  const connectResult = await connect();
+
+  const stxAddress = connectResult.addresses.find(
+    (address) => address.symbol === "STX",
+  );
+  if (!stxAddress) {
+    throw new Error("No STX address found");
+  }
+
+  const { data: nonceResult, error: nonceError } =
+    await authClient.siws.nonce();
+
+  if (nonceError) {
+    throw new Error(`Error getting nonce: ${nonceError.message}`);
+  }
+
+  const message = createSiwsMessage({
+    address: stxAddress.address,
+    chainId: STACKS_MAINNET.chainId,
+    domain: "localhost:3000",
+    nonce: nonceResult.nonce,
+    uri: "http://localhost:3000",
+    version: "1",
+  });
+
+  const signResult = await request("stx_signMessage", {
+    message,
+  });
+
+  const { error } = await authClient.siws.verify({
+    message,
+    signature: signResult.signature,
+  });
+
+  if (error) {
+    throw new Error(`Error verifying SIWS message: ${error.message}`);
+  }
+}
+
+async function handleDisconnect() {
+  disconnect();
+  await authClient.signOut();
+}
+
 export default function Home() {
   const { data: session } = authClient.useSession();
-
-  async function handleConnect() {
-    const connectResult = await connect();
-
-    const stxAddress = connectResult.addresses.find(
-      (address) => address.symbol === "STX",
-    );
-    if (!stxAddress) {
-      throw new Error("No STX address found");
-    }
-
-    const { data: nonceResult, error: nonceError } =
-      await authClient.siws.nonce();
-
-    if (nonceError) {
-      throw new Error(`Error getting nonce: ${nonceError.message}`);
-    }
-
-    const message = createSiwsMessage({
-      address: stxAddress.address,
-      chainId: STACKS_MAINNET.chainId,
-      domain: "localhost:3000",
-      nonce: nonceResult.nonce,
-      uri: "http://localhost:3000",
-      version: "1",
-    });
-
-    const signResult = await request("stx_signMessage", {
-      message,
-    });
-
-    const { data, error } = await authClient.siws.verify({
-      message,
-      signature: signResult.signature,
-    });
-
-    if (error) {
-      throw new Error(`Error verifying SIWS message: ${error.message}`);
-    }
-
-    console.log("data", data);
-  }
-
-  async function handleDisconnect() {
-    disconnect();
-    await authClient.signOut();
-  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">

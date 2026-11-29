@@ -1,4 +1,5 @@
-import { type AuthOptions, getServerSession } from "next-auth";
+import { getServerSession } from "next-auth";
+import type { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { verifySiwsMessage } from "sign-in-with-stacks";
 
@@ -49,6 +50,7 @@ const authOptions: AuthOptions = {
 
           return null;
         } catch (error) {
+          // oxlint-disable-next-line no-console -- Report why a sign-in failed on the server.
           console.error("Error verifying SIWS message:", error);
           return null;
         }

@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 import { BaseError, setErrorConfig } from "./base.js";
 
 test("BaseError", () => {
@@ -170,7 +170,9 @@ test("setErrorConfig", () => {
 
   setErrorConfig({
     getDocsUrl({ name }) {
-      if (name === "FooError") return "https://sweetlib.com/xyz";
+      if (name === "FooError") {
+        return "https://sweetlib.com/xyz";
+      }
       return undefined;
     },
   });

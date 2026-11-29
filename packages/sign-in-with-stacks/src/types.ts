@@ -55,7 +55,7 @@ export type SiwsMessage = {
   /**
    * A list of information or references to information the user wishes to have resolved as part of authentication by the relying party.
    */
-  resources?: string[] | undefined;
+  resources?: Array<string> | undefined;
   /**
    * [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986#section-3.1) URI scheme of the origin of the request.
    */

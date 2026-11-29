@@ -1,14 +1,15 @@
 {
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@11.6.0",
   "scripts": {
-    "build": "turbo run build",
-    "check-types": "turbo run check-types",
-    "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "test": "turbo run test",
-    "format": "prettier --write --ignore-unknown .",
-    "format:check": "prettier --check --ignore-unknown .",
+    "build": "vp run -r --cache build",
+    "dev": "vp run -r --parallel dev",
+    "lint": "vp run --cache sign-in-with-stacks#build && vp lint && vp run -r --cache lint",
+    "test": "vp run -r --cache test",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "prepare": "vp config --no-agent",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "cp README.md ./packages/sign-in-with-stacks && changeset publish",
@@ -17,9 +18,7 @@
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.0.3",
-    "lefthook": "2.1.14",
-    "oxlint": "1.85.0",
-    "prettier": "3.9.9",
-    "turbo": "2.11.4"
+    "@cloudflare/oxlint-config": "0.2.0",
+    "vite-plus": "1.8.0"
   }
 }

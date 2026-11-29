@@ -1,5 +1,5 @@
 import { STACKS_MAINNET, STACKS_TESTNET } from "@stacks/network";
-import { expect, test, vi } from "vitest";
+import { expect, test, vi } from "vite-plus/test";
 import { createSiwsMessage } from "./createSiwsMessage.js";
 import { parseSiwsMessage } from "./parseSiwsMessage.js";
 import type { SiwsMessage } from "./types.js";
@@ -277,7 +277,7 @@ test("behavior: invalid address", () => {
 });
 
 test("behavior: canonicalizes equivalent address spellings", () => {
-  const variant = message.address.replace(/0/g, "O");
+  const variant = message.address.replaceAll("0", "O");
   expect(variant).not.toBe(message.address);
 
   const result = createSiwsMessage({ ...message, address: variant });
@@ -311,10 +311,11 @@ test("behavior: invalid domain", () => {
     "[::cafe",
     "[::1:2:3:4:5:6:7:8]",
     "[::0.0.0.256]",
-  ])
+  ]) {
     expect(() => createSiwsMessage({ ...message, domain })).toThrow(
       'Invalid Sign-In with Stacks message field "domain".',
     );
+  }
 });
 
 test("behavior: invalid nonce", () => {
@@ -349,7 +350,7 @@ test("behavior: invalid uri", () => {
 
 test("behavior: invalid version", () => {
   expect(() =>
-    // @ts-expect-error
+    // @ts-expect-error -- `version` only allows "1"; the test passes "2" on purpose.
     createSiwsMessage({ ...message, version: "2" }),
   ).toThrowErrorMatchingInlineSnapshot(`
     [SiwsInvalidMessageFieldError: Invalid Sign-In with Stacks message field "version".
@@ -398,10 +399,11 @@ test("behavior: invalid statement", () => {
     bar]
   `);
 
-  for (const statement of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"])
+  for (const statement of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"]) {
     expect(() => createSiwsMessage({ ...message, statement })).toThrow(
       "Statement must not include a line break.",
     );
+  }
 });
 
 test("behavior: invalid requestId", () => {
@@ -417,10 +419,11 @@ test("behavior: invalid requestId", () => {
     - https://example.com/admin]
   `);
 
-  for (const requestId of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"])
+  for (const requestId of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"]) {
     expect(() => createSiwsMessage({ ...message, requestId })).toThrow(
       "Request ID must not include a line break.",
     );
+  }
 });
 
 test("behavior: invalid resources", () => {

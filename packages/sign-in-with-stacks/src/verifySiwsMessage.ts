@@ -9,10 +9,8 @@ import {
 import { parseSiwsMessage } from "./parseSiwsMessage.js";
 import type { Prettify } from "./types.js";
 import { isAddressEqual } from "./utils.js";
-import {
-  type ValidateSiwsMessageParameters,
-  validateSiwsMessage,
-} from "./validateSiwsMessage.js";
+import { validateSiwsMessage } from "./validateSiwsMessage.js";
+import type { ValidateSiwsMessageParameters } from "./validateSiwsMessage.js";
 
 export type VerifySiwsMessageParameters = Prettify<
   Pick<
@@ -52,8 +50,12 @@ export function verifySiwsMessage(
   } = parameters;
 
   const parsed = parseSiwsMessage(message);
-  if (!parsed.address) return false;
-  if (!parsed.chainId) return false;
+  if (!parsed.address) {
+    return false;
+  }
+  if (!parsed.chainId) {
+    return false;
+  }
 
   const isValid = validateSiwsMessage({
     address,
@@ -63,7 +65,9 @@ export function verifySiwsMessage(
     scheme,
     time,
   });
-  if (!isValid) return false;
+  if (!isValid) {
+    return false;
+  }
 
   // A malformed signature or one that recovers no public key makes the
   // `@stacks` helpers throw; it is not a valid signature.

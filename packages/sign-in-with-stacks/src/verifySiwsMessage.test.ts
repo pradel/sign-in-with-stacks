@@ -2,7 +2,7 @@ import { bytesToHex } from "@stacks/common";
 import { hashMessage } from "@stacks/encryption";
 import { STACKS_TESTNET } from "@stacks/network";
 import { signMessageHashRsv } from "@stacks/transactions";
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 import { accounts } from "../test/constants.js";
 import { createSiwsMessage } from "./createSiwsMessage.js";
 import { verifySiwsMessage } from "./verifySiwsMessage.js";
@@ -93,7 +93,7 @@ test("behavior: confusable address spelling verifies against the signer", async 
   });
   const message = canonicalMessage.replace(
     account.address,
-    account.address.replace(/0/g, "O"),
+    account.address.replaceAll("0", "O"),
   );
 
   const hash = hashMessage(message);
@@ -188,6 +188,7 @@ test("behavior: malformed signature", async () => {
   });
 
   // Not hex, too short, and the right length but no recoverable public key.
-  for (const signature of ["zz", "00", "00".repeat(65)])
+  for (const signature of ["zz", "00", "00".repeat(65)]) {
     expect(verifySiwsMessage({ message, signature })).toBe(false);
+  }
 });

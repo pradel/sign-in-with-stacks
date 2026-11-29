@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 import { accounts } from "../test/constants.js";
 import { getAddress, isAddress, isAddressEqual, isUri } from "./utils.js";
 
@@ -94,13 +94,13 @@ test("isAddress - invalid addresses", () => {
 test("isAddressEqual - equivalent spellings", () => {
   expect(isAddressEqual(account.address, account.address)).toBeTruthy();
   expect(
-    isAddressEqual(account.address, account.address.replace(/0/g, "O")),
+    isAddressEqual(account.address, account.address.replaceAll("0", "O")),
   ).toBeTruthy();
   expect(
-    isAddressEqual(account.address, account.address.replace(/1/g, "I")),
+    isAddressEqual(account.address, account.address.replaceAll("1", "I")),
   ).toBeTruthy();
   expect(
-    isAddressEqual(account.address, account.address.replace(/1/g, "L")),
+    isAddressEqual(account.address, account.address.replaceAll("1", "L")),
   ).toBeTruthy();
 });
 
@@ -121,9 +121,15 @@ test("isAddressEqual - invalid address", () => {
 
 test("getAddress - returns the canonical address", () => {
   expect(getAddress(account.address)).toBe(account.address);
-  expect(getAddress(account.address.replace(/0/g, "O"))).toBe(account.address);
-  expect(getAddress(account.address.replace(/1/g, "I"))).toBe(account.address);
-  expect(getAddress(account.address.replace(/1/g, "L"))).toBe(account.address);
+  expect(getAddress(account.address.replaceAll("0", "O"))).toBe(
+    account.address,
+  );
+  expect(getAddress(account.address.replaceAll("1", "I"))).toBe(
+    account.address,
+  );
+  expect(getAddress(account.address.replaceAll("1", "L"))).toBe(
+    account.address,
+  );
 });
 
 test("getAddress - invalid address", () => {

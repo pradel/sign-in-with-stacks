@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 import { siwsClient } from "./client.js";
 
 test("siwsClient returns a plugin with the correct id", () => {

@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 import { generateSiwsNonce } from "./generateSiwsNonce.js";
 
 test("default", () => {
