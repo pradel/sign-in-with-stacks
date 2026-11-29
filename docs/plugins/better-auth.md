@@ -298,6 +298,8 @@ Verifies a signed SIWS message and creates a session. The wallet address, chain 
 }
 ```
 
+`message` is at most 8,192 characters and `signature` at most 1,024 characters. Longer values are rejected with a `400` before the message is parsed.
+
 **Response:**
 
 ```json
