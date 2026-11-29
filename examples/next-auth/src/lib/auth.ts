@@ -1,4 +1,5 @@
-import { type AuthOptions, getServerSession } from "next-auth";
+import { getServerSession } from "next-auth";
+import type { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { verifySiwsMessage } from "sign-in-with-stacks";
 
