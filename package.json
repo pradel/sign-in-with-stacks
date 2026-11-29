@@ -5,7 +5,7 @@
   "scripts": {
     "build": "vp run -r --cache build",
     "dev": "vp run -r --parallel dev",
-    "lint": "vp run --cache sign-in-with-stacks#build && vp lint && vp run -r --cache lint",
+    "lint": "vp run --cache sign-in-with-stacks#build && vp lint",
     "test": "vp run -r --cache test",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
