@@ -9,7 +9,6 @@ import { parseSiwsMessage } from "../../parseSiwsMessage.js";
 import { getAddress, isAddress } from "../../utils.js";
 import { PACKAGE_VERSION } from "../../version.js";
 import { schema } from "./schema.js";
-import type { WalletAddressSchema } from "./schema.js";
 import type {
   ResolveProfileArgs,
   ResolveProfileResult,
@@ -91,7 +90,7 @@ export const siws = (options: SIWSPluginOptions) => {
   return {
     id: "siws",
     version: PACKAGE_VERSION,
-    schema: mergeSchema(schema, options?.schema) as WalletAddressSchema,
+    schema: mergeSchema(schema, options?.schema),
     endpoints: {
       nonce: createAuthEndpoint(
         "/siws/nonce",

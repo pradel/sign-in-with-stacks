@@ -46,7 +46,7 @@ async function createTestInstance(
 
 async function getNonceFromApi(auth: TestAuth) {
   const res = await auth.api.nonce();
-  return res.nonce as string;
+  return res.nonce;
 }
 
 function signMessage(message: string, privateKey: string) {
