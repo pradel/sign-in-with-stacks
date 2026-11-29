@@ -25,7 +25,7 @@ type BaseErrorParameters = {
   docsBaseUrl?: string | undefined;
   docsPath?: string | undefined;
   docsSlug?: string | undefined;
-  metaMessages?: string[] | undefined;
+  metaMessages?: Array<string> | undefined;
   name?: string | undefined;
 };
 
@@ -33,7 +33,7 @@ export type BaseErrorType = BaseError & { name: "BaseError" };
 export class BaseError extends Error {
   details: string;
   docsPath?: string | undefined;
-  metaMessages?: string[] | undefined;
+  metaMessages?: Array<string> | undefined;
   shortMessage: string;
 
   override name = "BaseError";

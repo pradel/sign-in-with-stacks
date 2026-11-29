@@ -7,7 +7,6 @@ export default defineConfig({
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
     // Temporarily off while the codebase is migrated to the preset.
-    "typescript/array-type": "off",
     "typescript/ban-ts-comment": "off",
     "typescript/no-duplicate-type-constituents": "off",
     "typescript/no-explicit-any": "off",

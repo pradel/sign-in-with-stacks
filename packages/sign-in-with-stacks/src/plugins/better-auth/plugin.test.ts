@@ -349,7 +349,7 @@ describe("verify endpoint", () => {
   });
 
   test("supports a custom verifyMessage", async () => {
-    const calls: SIWSVerifyMessageArgs[] = [];
+    const calls: Array<SIWSVerifyMessageArgs> = [];
     const auth = await createTestInstance({
       domain: "localhost:3000",
       verifyMessage: async (args) => {
