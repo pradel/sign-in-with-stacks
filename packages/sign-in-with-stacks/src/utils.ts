@@ -23,6 +23,9 @@ export function isUri(value: string): boolean | string {
 
   // from RFC 3986
   const splitted = splitUri(value);
+  if (!splitted) {
+    return false;
+  }
   const scheme = splitted[1];
   const authority = splitted[2];
   const path = splitted[3];
@@ -49,7 +52,7 @@ export function isUri(value: string): boolean | string {
   // an IP-literal host must hold a valid IPv6 address or IPvFuture
   if (authority?.includes("[")) {
     const ipLiteral = authority.match(/^(?:[^@]*@)?\[([^\]]*)\](?::\d*)?$/);
-    if (!ipLiteral || !isIpLiteral(ipLiteral[1]!)) {
+    if (!ipLiteral || !isIpLiteral(ipLiteral[1])) {
       return false;
     }
   }
@@ -91,12 +94,13 @@ export function isIpLiteral(value: string): boolean {
   const groups = parts.flatMap((part) => (part ? part.split(":") : []));
   // A trailing IPv4 address counts as two 16-bit groups.
   const ipv4 = parts.at(-1)?.split(":").at(-1);
-  const ipv4Groups = ipv4?.includes(".") ? 2 : 0;
-  if (ipv4Groups) {
-    if (!ipv4Regex.test(ipv4!)) {
+  let ipv4Groups = 0;
+  if (ipv4?.includes(".")) {
+    if (!ipv4Regex.test(ipv4)) {
       return false;
     }
     groups.pop();
+    ipv4Groups = 2;
   }
   if (!groups.every((group) => /^[0-9a-f]{1,4}$/i.test(group))) {
     return false;
@@ -108,10 +112,10 @@ export function isIpLiteral(value: string): boolean {
 const decOctet = "(?:25[0-5]|2[0-4][0-9]|[01]?[0-9]?[0-9])";
 const ipv4Regex = new RegExp(`^${decOctet}(?:\\.${decOctet}){3}$`);
 
-function splitUri(value: string): RegExpMatchArray {
-  return value.match(
-    /(?:([^:/?#]+):)?(?:\/\/([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?/,
-  )!;
+function splitUri(value: string): RegExpExecArray | null {
+  return /(?:([^:/?#]+):)?(?:\/\/([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?/.exec(
+    value,
+  );
 }
 
 export function isAddress(address: string): boolean {

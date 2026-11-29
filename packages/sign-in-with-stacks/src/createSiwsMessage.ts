@@ -66,7 +66,7 @@ export function createSiwsMessage(
       domainRegex.test(host) ||
       ipRegex.test(host) ||
       localhostRegex.test(host) ||
-      (ipLiteral && isIpLiteral(ipLiteral[1]!))
+      (ipLiteral && isIpLiteral(ipLiteral[1]))
     )) {
       throw new SiwsInvalidMessageFieldError({
         field: "domain",

@@ -17,10 +17,10 @@ function isValidSiwsDateTime(value: string): boolean {
     .slice(1, 7)
     .map(Number);
   const date = new Date(0);
-  date.setUTCFullYear(year!, month! - 1, day!);
-  date.setUTCHours(hour!, minute!, second!);
+  date.setUTCFullYear(year, month - 1, day);
+  date.setUTCHours(hour, minute, second);
   return (
-    date.getUTCMonth() === month! - 1 &&
+    date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day &&
     date.getUTCHours() === hour &&
     date.getUTCMinutes() === minute &&
@@ -48,7 +48,7 @@ export function parseSiwsMessage(
   message: string,
 ): Prettify<ExactPartial<SiwsMessage>> {
   const prefixMatch = message.match(prefixRegex);
-  const suffixMatch = message.match(suffixRegex);
+  const suffixMatch = suffixRegex.exec(message);
   // A statement with a line break skips the optional `statement` group, so
   // check the text between the blank line after the address and the suffix.
   // Otherwise fields written in the statement would be parsed in place of the
@@ -65,7 +65,7 @@ export function parseSiwsMessage(
   // `Expiration Time` after `Not Before`), so the parsed fields would omit it.
   if (
     suffixMatch &&
-    suffixMatch.index! + suffixMatch[0].length !== message.length
+    suffixMatch.index + suffixMatch[0].length !== message.length
   ) {
     return {};
   }
