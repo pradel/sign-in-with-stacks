@@ -84,19 +84,16 @@ export class BaseError extends Error {
   }
 }
 
+// Follows `cause` through nested errors. A cause that is not an `Error` ends the
+// walk, so the result is always an `Error` (or `null` when `fn` matches none).
 function walk(
-  err: unknown,
+  err: Error,
   fn?: ((err: unknown) => boolean) | undefined,
-): unknown {
+): Error | null {
   if (fn?.(err)) {
     return err;
   }
-  if (
-    err &&
-    typeof err === "object" &&
-    "cause" in err &&
-    err.cause !== undefined
-  ) {
+  if (err.cause instanceof Error) {
     return walk(err.cause, fn);
   }
   return fn ? null : err;
