@@ -90,6 +90,90 @@ test("behavior: scheme mismatch", () => {
   ).toBeFalsy();
 });
 
+test("behavior: message without scheme matches https", () => {
+  expect(
+    validateSiwsMessage({
+      scheme: "https",
+      message,
+    }),
+  ).toBeTruthy();
+});
+
+test("behavior: message without scheme does not match http", () => {
+  expect(
+    validateSiwsMessage({
+      scheme: "http",
+      message,
+    }),
+  ).toBeFalsy();
+});
+
+test("behavior: nonce shorter than 8 characters", () => {
+  expect(
+    validateSiwsMessage({
+      message: {
+        ...message,
+        nonce: "foobar",
+      },
+    }),
+  ).toBeFalsy();
+});
+
+test("behavior: non-alphanumeric nonce", () => {
+  expect(
+    validateSiwsMessage({
+      message: {
+        ...message,
+        nonce: "foobar-baz",
+      },
+    }),
+  ).toBeFalsy();
+});
+
+test("behavior: version other than 1", () => {
+  expect(
+    validateSiwsMessage({
+      message: {
+        ...message,
+        version: "2" as "1",
+      },
+    }),
+  ).toBeFalsy();
+});
+
+test("behavior: invalid uri", () => {
+  expect(
+    validateSiwsMessage({
+      message: {
+        ...message,
+        uri: "not a uri",
+      },
+    }),
+  ).toBeFalsy();
+});
+
+test("behavior: invalid resource", () => {
+  expect(
+    validateSiwsMessage({
+      message: {
+        ...message,
+        resources: ["https://example.com/terms", "not a uri"],
+      },
+    }),
+  ).toBeFalsy();
+});
+
+test("behavior: unparseable issuedAt", () => {
+  expect(
+    validateSiwsMessage({
+      message: {
+        ...message,
+        issuedAt: new Date("garbage"),
+      },
+    }),
+  ).toBeFalsy();
+});
+
 test("behavior: time is after expirationTime", () => {
   expect(
     validateSiwsMessage({
