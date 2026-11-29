@@ -56,6 +56,21 @@ Issued At: 2023-02-01T00:00:00.000Z`;
   expect(parsed.domain).toBeUndefined();
 });
 
+test("behavior: domain with a comma is not a domain", () => {
+  // `[a-zA-Z0-9+-.]` reads `+-.` as a range (+ , - .), which also matches `,`.
+  const message = `ex,ample.com wants you to sign in with your Stacks account:
+SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173
+
+URI: https://example.com/path
+Version: 1
+Chain ID: 1
+Nonce: foobarbaz
+Issued At: 2023-02-01T00:00:00.000Z`;
+  const parsed = parseSiwsMessage(message);
+  expect(parsed.domain).toBeUndefined();
+  expect(parsed.address).toBeUndefined();
+});
+
 test("behavior: schemes using the punctuation RFC 3986 does allow", () => {
   for (const scheme of ["https", "a+b", "a-b", "a.b"]) {
     const message = `${scheme}://example.com wants you to sign in with your Stacks account:
@@ -283,6 +298,46 @@ Issued At: 2023-02-01T00:00:00.000Z
 Expiration Time: never`;
   const parsed = parseSiwsMessage(message);
   expect(Number.isNaN(parsed.expirationTime?.getTime())).toBeTruthy();
+});
+
+test("behavior: out-of-range date parts yield Invalid Date", () => {
+  // RFC 3339 dates JS Date would roll over into another day.
+  for (const value of [
+    "2023-02-30T00:00:00Z",
+    "2023-02-01T24:00:00Z",
+    "2023-02-01T00:60:00Z",
+    "2023-02-01T00:00:60Z",
+  ]) {
+    const parsed =
+      parseSiwsMessage(`https://example.com wants you to sign in with your Stacks account:
+SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173
+
+URI: https://example.com/path
+Version: 1
+Chain ID: 1
+Nonce: foobarbaz
+Issued At: ${value}
+Expiration Time: ${value}
+Not Before: ${value}`);
+    expect(Number.isNaN(parsed.issuedAt?.getTime())).toBeTruthy();
+    expect(Number.isNaN(parsed.expirationTime?.getTime())).toBeTruthy();
+    expect(Number.isNaN(parsed.notBefore?.getTime())).toBeTruthy();
+  }
+});
+
+test("behavior: in-range dates with offsets and fractions", () => {
+  const parsed =
+    parseSiwsMessage(`https://example.com wants you to sign in with your Stacks account:
+SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173
+
+URI: https://example.com/path
+Version: 1
+Chain ID: 1
+Nonce: foobarbaz
+Issued At: 2024-02-29T23:59:59.999+02:00
+Expiration Time: 2023-12-31T23:59:59Z`);
+  expect(parsed.issuedAt).toStrictEqual(new Date("2024-02-29T21:59:59.999Z"));
+  expect(parsed.expirationTime).toStrictEqual(new Date("2023-12-31T23:59:59Z"));
 });
 
 test('behavior: "Resources:" in statement', () => {

@@ -1,11 +1,27 @@
 import type { ExactPartial, Prettify, SiwsMessage } from "./types.js";
 
 const siwsDateTimeRegex =
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 
 function isValidSiwsDateTime(value: string): boolean {
-  if (!siwsDateTimeRegex.test(value)) return false;
-  return !Number.isNaN(new Date(value).getTime());
+  const match = value.match(siwsDateTimeRegex);
+  if (!match) return false;
+  if (Number.isNaN(new Date(value).getTime())) return false;
+  // JS Date rolls over out-of-range parts (`2023-02-30` becomes March 2), so
+  // check that each part survives a round trip.
+  const [year, month, day, hour, minute, second] = match
+    .slice(1, 7)
+    .map(Number);
+  const date = new Date(0);
+  date.setUTCFullYear(year!, month! - 1, day!);
+  date.setUTCHours(hour!, minute!, second!);
+  return (
+    date.getUTCMonth() === month! - 1 &&
+    date.getUTCDate() === day &&
+    date.getUTCHours() === hour &&
+    date.getUTCMinutes() === minute &&
+    date.getUTCSeconds() === second
+  );
 }
 
 function parseSiwsDateTime(value: string): Date {
@@ -90,8 +106,10 @@ export function parseSiwsMessage(
 // The address has no fixed length: c32check addresses are shorter when their
 // hash starts with zero bits (39 characters for about 1 in 256, 29 for the
 // burn addresses). Callers check it with `isAddress`.
+// The domain allows `+`, `-` and `.` as punctuation: unescaped, `+-.` is a
+// range that also matches `,`.
 const prefixRegex =
-  /^(?:(?<scheme>[a-zA-Z][a-zA-Z0-9+\-.]*):\/\/)?(?<domain>[a-zA-Z0-9+-.]*(?::[0-9]{1,5})?) (?:wants you to sign in with your Stacks account:\n)(?<address>S[A-Z0-9]+)\n\n(?:(?<statement>.*)\n\n)?/;
+  /^(?:(?<scheme>[a-zA-Z][a-zA-Z0-9+\-.]*):\/\/)?(?<domain>[a-zA-Z0-9+\-.]*(?::[0-9]{1,5})?) (?:wants you to sign in with your Stacks account:\n)(?<address>S[A-Z0-9]+)\n\n(?:(?<statement>.*)\n\n)?/;
 
 // https://regexr.com/80gf9
 // Anchored to a line start so that a long input without a match takes linear,
