@@ -18,7 +18,6 @@
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.0.3",
     "lefthook": "2.1.14",
-    "oxlint": "1.85.0",
     "prettier": "3.9.9",
     "turbo": "2.11.4"
   }
