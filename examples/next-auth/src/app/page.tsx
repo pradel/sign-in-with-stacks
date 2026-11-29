@@ -36,7 +36,7 @@ export default function Home() {
       message,
     });
 
-    signIn("credentials", {
+    await signIn("credentials", {
       address: stxAddress.address,
       message,
       signature: signResult.signature,

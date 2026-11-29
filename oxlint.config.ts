@@ -19,7 +19,6 @@ export default defineConfig({
       files: ["examples/**"],
       rules: {
         "eslint/no-console": "off",
-        "typescript/no-floating-promises": "off",
         "typescript/no-misused-promises": "off",
         "typescript/no-unsafe-assignment": "off",
         "unicorn/consistent-function-scoping": "off",
