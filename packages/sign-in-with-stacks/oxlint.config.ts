@@ -7,7 +7,6 @@ export default defineConfig({
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
     // Temporarily off while the codebase is migrated to the preset.
-    "unicorn/catch-error-name": "off",
     "unicorn/numeric-separators-style": "off",
     "unicorn/prefer-string-replace-all": "off",
   },
