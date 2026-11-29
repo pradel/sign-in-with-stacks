@@ -71,6 +71,75 @@ Issued At: 2023-02-01T00:00:00.000Z`;
   expect(parsed.address).toBeUndefined();
 });
 
+test("behavior: RFC 3986 authority domains", () => {
+  // `domain` is an RFC 3986 authority, which allows userinfo and IP-literal
+  // hosts.
+  const domains = [
+    "test@127.0.0.1",
+    "test@127.0.0.1:8080",
+    "user:p%40ss@example.com",
+    "[::cafe]",
+    "https://[2001:db8::1]:8080",
+  ];
+
+  const parsed = domains.map((domain) => {
+    const { address, domain: parsedDomain } =
+      parseSiwsMessage(`${domain} wants you to sign in with your Stacks account:
+SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173
+
+
+URI: https://example.com/path
+Version: 1
+Chain ID: 1
+Nonce: foobarbaz
+Issued At: 2023-02-01T00:00:00.000Z`);
+    return { address, domain: parsedDomain };
+  });
+
+  expect(parsed).toMatchInlineSnapshot(`
+    [
+      {
+        "address": "SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173",
+        "domain": "test@127.0.0.1",
+      },
+      {
+        "address": "SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173",
+        "domain": "test@127.0.0.1:8080",
+      },
+      {
+        "address": "SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173",
+        "domain": "user:p%40ss@example.com",
+      },
+      {
+        "address": "SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173",
+        "domain": "[::cafe]",
+      },
+      {
+        "address": "SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173",
+        "domain": "[2001:db8::1]:8080",
+      },
+    ]
+  `);
+});
+
+test("behavior: empty statement and requestId", () => {
+  // SIWS allows an empty statement line and an empty Request ID.
+  const message = `example.com wants you to sign in with your Stacks account:
+SP2X0TZ59D5SZ8ACQ6YMCHHNR2ZN51Z32E2CJ173
+
+
+
+URI: https://example.com/path
+Version: 1
+Chain ID: 1
+Nonce: foobarbaz
+Issued At: 2023-02-01T00:00:00.000Z
+Request ID: `;
+  const parsed = parseSiwsMessage(message);
+  expect(parsed.statement).toBe("");
+  expect(parsed.requestId).toBe("");
+});
+
 test("behavior: schemes using the punctuation RFC 3986 does allow", () => {
   for (const scheme of ["https", "a+b", "a-b", "a.b"]) {
     const message = `${scheme}://example.com wants you to sign in with your Stacks account:

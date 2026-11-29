@@ -95,10 +95,10 @@ export function parseSiwsMessage(
       : {}),
     ...(issuedAt ? { issuedAt: parseSiwsDateTime(issuedAt) } : {}),
     ...(notBefore ? { notBefore: parseSiwsDateTime(notBefore) } : {}),
-    ...(requestId ? { requestId } : {}),
+    ...(requestId !== undefined ? { requestId } : {}),
     ...(resources ? { resources } : {}),
     ...(scheme ? { scheme } : {}),
-    ...(statement ? { statement } : {}),
+    ...(statement !== undefined ? { statement } : {}),
   };
 }
 
@@ -106,10 +106,11 @@ export function parseSiwsMessage(
 // The address has no fixed length: c32check addresses are shorter when their
 // hash starts with zero bits (39 characters for about 1 in 256, 29 for the
 // burn addresses). Callers check it with `isAddress`.
-// The domain allows `+`, `-` and `.` as punctuation: unescaped, `+-.` is a
-// range that also matches `,`.
+// The domain is an RFC 3986 authority: optional userinfo, then an IP-literal
+// or a host name allowing `+`, `-` and `.` as punctuation (unescaped, `+-.` is
+// a range that also matches `,`), then an optional port.
 const prefixRegex =
-  /^(?:(?<scheme>[a-zA-Z][a-zA-Z0-9+\-.]*):\/\/)?(?<domain>[a-zA-Z0-9+\-.]*(?::[0-9]{1,5})?) (?:wants you to sign in with your Stacks account:\n)(?<address>S[A-Z0-9]+)\n\n(?:(?<statement>.*)\n\n)?/;
+  /^(?:(?<scheme>[a-zA-Z][a-zA-Z0-9+\-.]*):\/\/)?(?<domain>(?:(?:[a-zA-Z0-9\-._~!$&'()*+,;=:]|%[0-9a-fA-F]{2})*@)?(?:\[[a-zA-Z0-9\-._~!$&'()*+,;=:]+\]|[a-zA-Z0-9+\-.]*)(?::[0-9]{1,5})?) (?:wants you to sign in with your Stacks account:\n)(?<address>S[A-Z0-9]+)\n\n(?:(?<statement>.*)\n\n)?/;
 
 // https://regexr.com/80gf9
 // Anchored to a line start so that a long input without a match takes linear,

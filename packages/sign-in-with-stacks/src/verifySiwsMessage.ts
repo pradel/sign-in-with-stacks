@@ -65,23 +65,29 @@ export function verifySiwsMessage(
   });
   if (!isValid) return false;
 
-  const stacksSignature = createMessageSignature(signature);
-  const hash = hashMessage(message);
-  const publicKey = publicKeyFromSignatureRsv(
-    bytesToHex(hash),
-    stacksSignature.data,
-  );
-  const stacksAddress = publicKeyToAddress(
-    publicKey,
-    parsed.chainId === STACKS_MAINNET.chainId ? "mainnet" : "testnet",
-  );
+  // A malformed signature or one that recovers no public key makes the
+  // `@stacks` helpers throw; it is not a valid signature.
+  try {
+    const stacksSignature = createMessageSignature(signature);
+    const hash = hashMessage(message);
+    const publicKey = publicKeyFromSignatureRsv(
+      bytesToHex(hash),
+      stacksSignature.data,
+    );
+    const stacksAddress = publicKeyToAddress(
+      publicKey,
+      parsed.chainId === STACKS_MAINNET.chainId ? "mainnet" : "testnet",
+    );
 
-  const isValidSignature = verifyMessageSignatureRsv({
-    signature,
-    message,
-    publicKey,
-  });
+    const isValidSignature = verifyMessageSignatureRsv({
+      signature,
+      message,
+      publicKey,
+    });
 
-  // Verify the address matches the signature address
-  return isValidSignature && isAddressEqual(stacksAddress, parsed.address);
+    // Verify the address matches the signature address
+    return isValidSignature && isAddressEqual(stacksAddress, parsed.address);
+  } catch {
+    return false;
+  }
 }

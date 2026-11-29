@@ -5,6 +5,7 @@ export {
   type CreateSiwsMessageErrorType,
 } from "./createSiwsMessage.js";
 export { generateSiwsNonce } from "./generateSiwsNonce.js";
+export { parseSiwsMessage } from "./parseSiwsMessage.js";
 export {
   validateSiwsMessage,
   type ValidateSiwsMessageParameters,

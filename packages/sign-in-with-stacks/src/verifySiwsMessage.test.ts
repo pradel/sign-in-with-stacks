@@ -176,3 +176,18 @@ test("behavior: invalid message", async () => {
     }),
   ).toBeFalsy();
 });
+
+test("behavior: malformed signature", async () => {
+  const message = createSiwsMessage({
+    address: account.address,
+    chainId: STACKS_TESTNET.chainId,
+    domain: "example.com",
+    nonce: "foobarbaz",
+    uri: "https://example.com/path",
+    version: "1",
+  });
+
+  // Not hex, too short, and the right length but no recoverable public key.
+  for (const signature of ["zz", "00", "00".repeat(65)])
+    expect(verifySiwsMessage({ message, signature })).toBe(false);
+});

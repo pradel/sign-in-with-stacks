@@ -79,6 +79,14 @@ if (valid) {
 }
 ```
 
+To read the message fields, for example to look up the nonce you issued, use `parseSiwsMessage`. Fields missing from the message are left out of the result:
+
+```ts
+import { parseSiwsMessage } from "sign-in-with-stacks";
+
+const { address, nonce } = parseSiwsMessage(message);
+```
+
 ## Message Parameters
 
 The `createSiwsMessage` function accepts the following parameters:

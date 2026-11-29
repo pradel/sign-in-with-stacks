@@ -1,6 +1,7 @@
 import { STACKS_MAINNET, STACKS_TESTNET } from "@stacks/network";
 import { expect, test, vi } from "vitest";
 import { createSiwsMessage } from "./createSiwsMessage.js";
+import { parseSiwsMessage } from "./parseSiwsMessage.js";
 import type { SiwsMessage } from "./types.js";
 
 const message = {
@@ -303,6 +304,17 @@ test("behavior: invalid domain", () => {
     - See https://www.rfc-editor.org/rfc/rfc3986
     Provided value: #foo]
   `);
+
+  for (const domain of [
+    "test@",
+    "te st@example.com",
+    "[::cafe",
+    "[::1:2:3:4:5:6:7:8]",
+    "[::0.0.0.256]",
+  ])
+    expect(() => createSiwsMessage({ ...message, domain })).toThrow(
+      'Invalid Sign-In with Stacks message field "domain".',
+    );
 });
 
 test("behavior: invalid nonce", () => {
@@ -425,20 +437,33 @@ test("behavior: invalid resources", () => {
   `);
 });
 
-test.each([
+const validDomains = [
   "example.com",
   "localhost",
   "127.0.0.1",
   "example.com:3000",
   "localhost:3000",
   "127.0.0.1:3000",
-])("valid domain `%s`", (domain) => {
-  expect(
-    createSiwsMessage({
-      ...message,
-      domain,
-    }),
-  ).toBeTypeOf("string");
+  "example.xN--p1ai",
+  "example.xn--p1ai:443",
+  "example.xn--vermgensberater-ctb",
+  // 63 octets: "xn--" plus 59 LDH characters.
+  `example.xn--${"a".repeat(59)}`,
+  `example.${"a".repeat(63)}`,
+  // RFC 3986 authorities with userinfo or an IP-literal host.
+  "test@127.0.0.1",
+  "test@127.0.0.1:8080",
+  "user:p%40ss@example.com",
+  "[::cafe]",
+  "[2001:db8::192.168.0.1]:8080",
+  "[v1.fe]",
+];
+
+test.each(validDomains)("valid domain `%s`", (domain) => {
+  // Every domain `createSiwsMessage` accepts must parse back unchanged, or the
+  // message could never be verified.
+  const created = createSiwsMessage({ ...message, domain });
+  expect(parseSiwsMessage(created).domain).toBe(domain);
 });
 
 test.each([
@@ -450,6 +475,13 @@ test.each([
   "http://127.0.0.1:3000",
   "foobarbaz",
   "-example.com",
+  "example.xn--",
+  "example.xn--p1ai-",
+  "example.xx--p1ai",
+  "xn--p1ai",
+  // 64 octets: one past the maximum label length.
+  `example.xn--${"a".repeat(60)}`,
+  `example.${"a".repeat(64)}`,
 ])("invalid domain `%s`", (domain) => {
   expect(() =>
     createSiwsMessage({

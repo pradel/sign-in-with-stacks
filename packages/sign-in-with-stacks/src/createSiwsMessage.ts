@@ -4,7 +4,7 @@ import {
   type SiwsInvalidMessageFieldErrorType,
 } from "./errors/siws.js";
 import type { SiwsMessage } from "./types.js";
-import { getAddress, isUri } from "./utils.js";
+import { getAddress, isIpLiteral, isUri } from "./utils.js";
 
 export type CreateSiwsMessageParameters = SiwsMessage;
 
@@ -59,10 +59,15 @@ export function createSiwsMessage(
           `Provided value: ${chainId}`,
         ],
       });
+    // `domain` is an RFC 3986 authority: optional userinfo, then a host name,
+    // IPv4 address, `localhost` or IP-literal, then an optional port.
+    const host = domain.replace(userinfoRegex, "");
+    const ipLiteral = host.match(ipLiteralRegex);
     if (!(
-      domainRegex.test(domain) ||
-      ipRegex.test(domain) ||
-      localhostRegex.test(domain)
+      domainRegex.test(host) ||
+      ipRegex.test(host) ||
+      localhostRegex.test(host) ||
+      (ipLiteral && isIpLiteral(ipLiteral[1]!))
     ))
       throw new SiwsInvalidMessageFieldError({
         field: "domain",
@@ -177,11 +182,15 @@ export function createSiwsMessage(
   return `${prefix}\n${suffix}`;
 }
 
+// The top-level domain is letters, or a punycode label (`xn--`) for an
+// internationalized one. Every label is at most 63 characters.
 const domainRegex =
-  /^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}(:[0-9]{1,5})?$/;
+  /^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+([a-zA-Z]{2,63}|[xX][nN]--[a-zA-Z0-9-]{0,58}[a-zA-Z0-9])(:[0-9]{1,5})?$/;
 const ipRegex =
   /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(:[0-9]{1,5})?$/;
+const ipLiteralRegex = /^\[([^\]]+)\](:[0-9]{1,5})?$/;
 const localhostRegex = /^localhost(:[0-9]{1,5})?$/;
+const userinfoRegex = /^(?:[a-zA-Z0-9\-._~!$&'()*+,;=:]|%[0-9a-fA-F]{2})*@/;
 const nonceRegex = /^[a-zA-Z0-9]{8,}$/;
 const schemeRegex = /^([a-zA-Z][a-zA-Z0-9+\-.]*)$/;
 const lineBreakRegex = /[\r\n\u2028\u2029]/;
