@@ -19,8 +19,18 @@ export default defineConfig({
       files: ["examples/**"],
       rules: {
         "eslint/no-console": "off",
-        "typescript/no-misused-promises": "off",
         "typescript/no-unsafe-assignment": "off",
+      },
+    },
+    {
+      // React ignores the promise an async event handler returns, as the
+      // preset documents for JSX attributes.
+      files: ["**/*.tsx"],
+      rules: {
+        "typescript/no-misused-promises": [
+          "error",
+          { checksVoidReturn: { attributes: false } },
+        ],
       },
     },
   ],
