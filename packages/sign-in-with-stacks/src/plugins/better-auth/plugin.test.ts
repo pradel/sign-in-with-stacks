@@ -36,8 +36,8 @@ async function createTestInstance(
     ],
   };
 
-  // Better Auth checks the database schema as soon as it initializes, so the
-  // tables must exist before `betterAuth` is called.
+  // Better Auth checks the database schema the first time the instance handles
+  // a request, so the tables must exist before any test calls it.
   const { runMigrations } = await getMigrations(options);
   await runMigrations();
 
