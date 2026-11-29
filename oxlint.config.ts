@@ -21,7 +21,6 @@ export default defineConfig({
         "eslint/no-console": "off",
         "typescript/no-misused-promises": "off",
         "typescript/no-unsafe-assignment": "off",
-        "unicorn/consistent-function-scoping": "off",
       },
     },
   ],
