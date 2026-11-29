@@ -1,4 +1,5 @@
-import { defineConfig, type UserConfig, type UserConfigFn } from "tsdown";
+import { defineConfig } from "tsdown";
+import type { UserConfig, UserConfigFn } from "tsdown";
 
 const config: UserConfigFn | UserConfig = defineConfig({
   entry: [

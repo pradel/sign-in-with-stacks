@@ -9,10 +9,8 @@ import {
 import { parseSiwsMessage } from "./parseSiwsMessage.js";
 import type { Prettify } from "./types.js";
 import { isAddressEqual } from "./utils.js";
-import {
-  type ValidateSiwsMessageParameters,
-  validateSiwsMessage,
-} from "./validateSiwsMessage.js";
+import { validateSiwsMessage } from "./validateSiwsMessage.js";
+import type { ValidateSiwsMessageParameters } from "./validateSiwsMessage.js";
 
 export type VerifySiwsMessageParameters = Prettify<
   Pick<

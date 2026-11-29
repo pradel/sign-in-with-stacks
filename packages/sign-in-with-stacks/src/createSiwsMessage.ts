@@ -1,8 +1,6 @@
 import type { InvalidAddressErrorType } from "./errors/address.js";
-import {
-  SiwsInvalidMessageFieldError,
-  type SiwsInvalidMessageFieldErrorType,
-} from "./errors/siws.js";
+import { SiwsInvalidMessageFieldError } from "./errors/siws.js";
+import type { SiwsInvalidMessageFieldErrorType } from "./errors/siws.js";
 import type { SiwsMessage } from "./types.js";
 import { getAddress, isIpLiteral, isUri } from "./utils.js";
 

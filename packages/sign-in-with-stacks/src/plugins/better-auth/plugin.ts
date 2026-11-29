@@ -8,7 +8,8 @@ import { generateSiwsNonce, verifySiwsMessage } from "../../index.js";
 import { parseSiwsMessage } from "../../parseSiwsMessage.js";
 import { getAddress, isAddress } from "../../utils.js";
 import { PACKAGE_VERSION } from "../../version.js";
-import { schema, type WalletAddressSchema } from "./schema.js";
+import { schema } from "./schema.js";
+import type { WalletAddressSchema } from "./schema.js";
 import type {
   ResolveProfileArgs,
   ResolveProfileResult,
