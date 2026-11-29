@@ -7,7 +7,6 @@ export default defineConfig({
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
     // Temporarily off while the codebase is migrated to the preset.
-    "typescript/no-explicit-any": "off",
     "typescript/no-non-null-assertion": "off",
     "typescript/no-unnecessary-type-assertion": "off",
     "typescript/no-unsafe-argument": "off",
