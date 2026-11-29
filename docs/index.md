@@ -103,15 +103,15 @@ The `createSiwsMessage` function accepts the following parameters:
 
 The `verifySiwsMessage` function accepts the following parameters:
 
-| Parameter   | Type     | Required | Description                                                     |
-| ----------- | -------- | -------- | --------------------------------------------------------------- |
-| `message`   | `string` | Yes      | The SIP-X formatted message string                              |
-| `signature` | `string` | Yes      | The signature from the user's wallet                            |
-| `address`   | `string` | No       | Expected Stacks address (validates against message if provided) |
-| `domain`    | `string` | No       | Expected domain (validates against message if provided)         |
-| `nonce`     | `string` | No       | Expected nonce (validates against message if provided)          |
-| `scheme`    | `string` | No       | Expected URI scheme (validates against message if provided)     |
-| `time`      | `Date`   | No       | Time to check expiration against (defaults to current time)     |
+| Parameter   | Type     | Required | Description                                                                                        |
+| ----------- | -------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `message`   | `string` | Yes      | The SIP-X formatted message string                                                                 |
+| `signature` | `string` | Yes      | The signature from the user's wallet                                                               |
+| `address`   | `string` | No       | Expected Stacks address (validates against message if provided)                                    |
+| `domain`    | `string` | No       | Expected domain (validates against message if provided)                                            |
+| `nonce`     | `string` | No       | Expected nonce (validates against message if provided)                                             |
+| `scheme`    | `string` | No       | Expected URI scheme (validates against message if provided; a message without a scheme is `https`) |
+| `time`      | `Date`   | No       | Time to check expiration against (defaults to current time)                                        |
 
 ## Framework Integrations
 
