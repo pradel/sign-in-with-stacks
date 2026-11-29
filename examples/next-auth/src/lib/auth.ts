@@ -50,6 +50,7 @@ const authOptions: AuthOptions = {
 
           return null;
         } catch (error) {
+          // oxlint-disable-next-line no-console -- Report why a sign-in failed on the server.
           console.error("Error verifying SIWS message:", error);
           return null;
         }

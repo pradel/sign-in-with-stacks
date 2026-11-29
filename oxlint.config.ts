@@ -15,13 +15,6 @@ export default defineConfig({
       },
     },
     {
-      // Temporarily off while the examples are migrated to the preset.
-      files: ["examples/**"],
-      rules: {
-        "eslint/no-console": "off",
-      },
-    },
-    {
       // React ignores the promise an async event handler returns, as the
       // preset documents for JSX attributes.
       files: ["**/*.tsx"],

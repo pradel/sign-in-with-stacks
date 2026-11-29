@@ -35,7 +35,7 @@ async function handleConnect() {
     message,
   });
 
-  const { data, error } = await authClient.siws.verify({
+  const { error } = await authClient.siws.verify({
     message,
     signature: signResult.signature,
   });
@@ -43,8 +43,6 @@ async function handleConnect() {
   if (error) {
     throw new Error(`Error verifying SIWS message: ${error.message}`);
   }
-
-  console.log("data", data);
 }
 
 async function handleDisconnect() {
