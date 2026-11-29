@@ -315,6 +315,16 @@ test("behavior: invalid nonce", () => {
   `);
 });
 
+test("behavior: missing nonce", () => {
+  expect(() => createSiwsMessage({ ...message, nonce: undefined as never }))
+    .toThrowErrorMatchingInlineSnapshot(`
+    [SiwsInvalidMessageFieldError: Invalid Sign-In with Stacks message field "nonce".
+    - Nonce must be at least 8 characters.
+    - Nonce must be alphanumeric.
+    Provided value: undefined]
+  `);
+});
+
 test("behavior: invalid uri", () => {
   expect(() => createSiwsMessage({ ...message, uri: "#foo" }))
     .toThrowErrorMatchingInlineSnapshot(`

@@ -73,7 +73,8 @@ export function createSiwsMessage(
           `Provided value: ${domain}`,
         ],
       });
-    if (!nonceRegex.test(nonce))
+    // `RegExp.test` coerces `undefined` to the valid nonce `"undefined"`.
+    if (typeof nonce !== "string" || !nonceRegex.test(nonce))
       throw new SiwsInvalidMessageFieldError({
         field: "nonce",
         metaMessages: [
