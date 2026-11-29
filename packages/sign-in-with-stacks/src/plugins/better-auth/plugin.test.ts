@@ -5,7 +5,7 @@ import { STACKS_TESTNET } from "@stacks/network";
 import { signMessageHashRsv } from "@stacks/transactions";
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { accounts } from "../../../test/constants.js";
 import { createSiwsMessage } from "../../createSiwsMessage.js";
 import { siws } from "./plugin.js";

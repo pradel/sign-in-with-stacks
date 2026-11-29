@@ -1,5 +1,5 @@
 import { STACKS_MAINNET, STACKS_TESTNET } from "@stacks/network";
-import { expect, test, vi } from "vitest";
+import { expect, test, vi } from "vite-plus/test";
 import { createSiwsMessage } from "./createSiwsMessage.js";
 import { parseSiwsMessage } from "./parseSiwsMessage.js";
 import type { SiwsMessage } from "./types.js";

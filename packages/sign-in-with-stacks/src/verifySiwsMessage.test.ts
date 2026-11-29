@@ -2,7 +2,7 @@ import { bytesToHex } from "@stacks/common";
 import { hashMessage } from "@stacks/encryption";
 import { STACKS_TESTNET } from "@stacks/network";
 import { signMessageHashRsv } from "@stacks/transactions";
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 import { accounts } from "../test/constants.js";
 import { createSiwsMessage } from "./createSiwsMessage.js";
 import { verifySiwsMessage } from "./verifySiwsMessage.js";

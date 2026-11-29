@@ -50,8 +50,8 @@
     "build": "vp pack",
     "check-types": "tsc --noEmit",
     "dev": "vp pack --watch",
-    "test": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test": "vp test",
+    "test:coverage": "vp test run --coverage"
   },
   "devDependencies": {
     "@better-auth/core": "1.7.6",
@@ -60,12 +60,11 @@
     "@stacks/transactions": "^7.6.0",
     "@tsconfig/recommended": "1.0.13",
     "@types/node": "25.9.3",
-    "@vitest/coverage-v8": "4.1.8",
+    "@vitest/coverage-v8": "5.1.1",
     "better-auth": "1.7.6",
     "publint": "0.3.24",
     "typescript": "5.9.3",
     "vite-plus": "1.8.0",
-    "vitest": "4.1.8",
     "zod": "4.6.5"
   },
   "peerDependencies": {

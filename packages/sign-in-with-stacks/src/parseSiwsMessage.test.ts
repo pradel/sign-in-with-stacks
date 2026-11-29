@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 import { parseSiwsMessage } from "./parseSiwsMessage.js";
 
 test("default", () => {

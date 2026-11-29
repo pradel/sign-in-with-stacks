@@ -14,4 +14,11 @@ export default defineConfig({
     publint: true,
     platform: "neutral",
   },
+  test: {
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.ts"],
+      exclude: ["src/**/*.test.ts"],
+    },
+  },
 });

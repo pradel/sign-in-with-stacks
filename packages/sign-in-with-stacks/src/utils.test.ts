@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 import { accounts } from "../test/constants.js";
 import { getAddress, isAddress, isAddressEqual, isUri } from "./utils.js";
 
