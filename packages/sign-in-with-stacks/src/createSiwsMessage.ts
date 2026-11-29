@@ -114,14 +114,25 @@ export function createSiwsMessage(
           `Provided value: ${scheme}`,
         ],
       });
+    // `parseSiwsMessage` rejects a message where either field has a line
+    // break, and a line break in `requestId` would start a new field.
     const statement = parameters.statement;
-    if (statement?.includes("\n"))
+    if (statement && lineBreakRegex.test(statement))
       throw new SiwsInvalidMessageFieldError({
         field: "statement",
         metaMessages: [
-          "- Statement must not include '\\n'.",
+          "- Statement must not include a line break.",
           "",
           `Provided value: ${statement}`,
+        ],
+      });
+    if (requestId && lineBreakRegex.test(requestId))
+      throw new SiwsInvalidMessageFieldError({
+        field: "requestId",
+        metaMessages: [
+          "- Request ID must not include a line break.",
+          "",
+          `Provided value: ${requestId}`,
         ],
       });
   }
@@ -172,3 +183,4 @@ const ipRegex =
 const localhostRegex = /^localhost(:[0-9]{1,5})?$/;
 const nonceRegex = /^[a-zA-Z0-9]{8,}$/;
 const schemeRegex = /^([a-zA-Z][a-zA-Z0-9+\-.]*)$/;
+const lineBreakRegex = /[\r\n\u2028\u2029]/;

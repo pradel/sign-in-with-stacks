@@ -371,10 +371,34 @@ test("behavior: invalid statement", () => {
   expect(() => createSiwsMessage({ ...message, statement: "foo\nbar" }))
     .toThrowErrorMatchingInlineSnapshot(`
     [SiwsInvalidMessageFieldError: Invalid Sign-In with Stacks message field "statement".
-    - Statement must not include '\\n'.
+    - Statement must not include a line break.
     Provided value: foo
     bar]
   `);
+
+  for (const statement of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"])
+    expect(() => createSiwsMessage({ ...message, statement })).toThrow(
+      "Statement must not include a line break.",
+    );
+});
+
+test("behavior: invalid requestId", () => {
+  // A line break would start a new field: this one appends a `Resources`
+  // section that `parseSiwsMessage` reads back as part of the signed message.
+  const requestId = "foo\nResources:\n- https://example.com/admin";
+  expect(() => createSiwsMessage({ ...message, requestId }))
+    .toThrowErrorMatchingInlineSnapshot(`
+    [SiwsInvalidMessageFieldError: Invalid Sign-In with Stacks message field "requestId".
+    - Request ID must not include a line break.
+    Provided value: foo
+    Resources:
+    - https://example.com/admin]
+  `);
+
+  for (const requestId of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"])
+    expect(() => createSiwsMessage({ ...message, requestId })).toThrow(
+      "Request ID must not include a line break.",
+    );
 });
 
 test("behavior: invalid resources", () => {
