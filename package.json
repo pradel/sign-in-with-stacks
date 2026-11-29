@@ -11,7 +11,7 @@
     "format:check": "vp fmt --check",
     "prepare": "vp config --no-agent",
     "changeset": "changeset",
-    "version": "changeset version",
+    "version": "changeset version && vp fmt",
     "release": "cp README.md ./packages/sign-in-with-stacks && changeset publish",
     "repos:sync": "./scripts/sync-repos.sh"
   },
