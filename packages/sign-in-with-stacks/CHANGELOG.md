@@ -1,5 +1,17 @@
 # sign-in-with-stacks
 
+## 0.4.3
+
+### Patch Changes
+
+- [#47](https://github.com/pradel/sign-in-with-stacks/pull/47) [`7668b66`](https://github.com/pradel/sign-in-with-stacks/commit/7668b667601e5b8137e5726afe5df5def1642e68) Thanks [@pradel](https://github.com/pradel)! - Harden the better-auth plugin's sign-up and error handling:
+
+  - A new wallet's user, wallet address and account are created in one database transaction. A failure partway through used to leave a user behind, and with the wallet-derived email already taken that wallet could never sign up again.
+  - `/siws/verify` no longer returns the internal error message of an unexpected failure, which could include database errors, in its 401 response. It logs the error with the better-auth logger instead.
+  - `/siws/nonce` returns a 500 with code `FAILED_TO_CREATE_VERIFICATION` when the nonce can't be stored, for example when a `verification.create.before` database hook vetoes it, instead of returning a nonce that can never be verified.
+
+- [#49](https://github.com/pradel/sign-in-with-stacks/pull/49) [`0f010db`](https://github.com/pradel/sign-in-with-stacks/commit/0f010dbb3e79b7e0bb84ffeeeec79bceb5c41f02) Thanks [@pradel](https://github.com/pradel)! - Narrow the optional `zod` peer dependency from `^3.0.0 || ^4.0.0` to `^4.0.0`. The better-auth plugin calls `z.email()`, which zod 3 doesn't have, so it never worked with zod 3. The core SIWS functions don't use zod.
+
 ## 0.4.2
 
 ### Patch Changes
