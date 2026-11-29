@@ -53,18 +53,19 @@
     "test:coverage": "vp test run --coverage"
   },
   "devDependencies": {
-    "@better-auth/core": "1.7.6",
-    "@stacks/encryption": "^7.6.0",
-    "@stacks/network": "^7.6.0",
-    "@stacks/transactions": "^7.6.0",
-    "@tsconfig/recommended": "1.0.13",
-    "@types/node": "25.9.3",
+    "@better-auth/core": "1.7.28",
+    "@stacks/common": "^7.8.0",
+    "@stacks/encryption": "^7.8.0",
+    "@stacks/network": "^7.8.0",
+    "@stacks/transactions": "^7.8.0",
+    "@tsconfig/recommended": "1.0.14",
+    "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.1",
-    "better-auth": "1.7.6",
-    "publint": "0.3.24",
-    "typescript": "5.9.3",
+    "better-auth": "1.7.28",
+    "publint": "0.3.25",
+    "typescript": "6.0.3",
     "vite-plus": "1.8.0",
-    "zod": "4.6.5"
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "@better-auth/core": "^1.7.0",
