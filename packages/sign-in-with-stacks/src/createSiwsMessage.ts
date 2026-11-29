@@ -46,7 +46,7 @@ export function createSiwsMessage(
   // Validate fields
   {
     // Required fields
-    if (!Number.isInteger(chainId) || chainId < 1 || chainId > 4294967295) {
+    if (!Number.isInteger(chainId) || chainId < 1 || chainId > 4_294_967_295) {
       throw new SiwsInvalidMessageFieldError({
         field: "chainId",
         metaMessages: [

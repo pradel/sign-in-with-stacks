@@ -283,7 +283,7 @@ test("behavior: long input without a suffix parses in linear time", () => {
   const message = "URI: aaaaa ".repeat(20_000);
   const start = performance.now();
   expect(parseSiwsMessage(message)).toMatchInlineSnapshot("{}");
-  expect(performance.now() - start).toBeLessThan(1_000);
+  expect(performance.now() - start).toBeLessThan(1000);
 });
 
 test("behavior: with expirationTime", () => {

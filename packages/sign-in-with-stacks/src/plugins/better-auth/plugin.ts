@@ -50,7 +50,7 @@ const SIWS_NONCE_MAX_LENGTH =
   VERIFICATION_IDENTIFIER_MAX_LENGTH -
   SIWS_VERIFICATION_IDENTIFIER_PREFIX.length;
 const SIWS_NONCE_ALPHANUMERIC_REGEX = /^[a-zA-Z0-9]+$/;
-const SIWS_MAX_CHAIN_ID = 4294967295;
+const SIWS_MAX_CHAIN_ID = 4_294_967_295;
 // The verify endpoint parses the message before any authentication, so its
 // length is bounded. A SIWS message is usually under 1,000 characters; this
 // leaves room for a long statement and many resources. A Stacks RSV signature
