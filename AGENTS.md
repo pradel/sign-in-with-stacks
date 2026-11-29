@@ -2,7 +2,7 @@
 
 ## Overview
 
-Sign-in with Stacks is a library for creating and verifying Sign-In with Stacks (SIWS) messages, with a better-auth plugin. It is a pnpm monorepo using Vite+ (`vp`) for task running, linting (Oxlint), and formatting (Oxfmt), with tsdown and Vitest in the library.
+Sign-in with Stacks is a library for creating and verifying Sign-In with Stacks (SIWS) messages, with a better-auth plugin. It is a pnpm monorepo using Vite+ (`vp`) for task running, linting (Oxlint), formatting (Oxfmt), and building the library (`vp pack`), with Vitest for the library's tests.
 
 ## Structure
 

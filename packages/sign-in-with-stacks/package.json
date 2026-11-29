@@ -47,9 +47,9 @@
     "!src/**/*.test.ts"
   ],
   "scripts": {
-    "build": "tsdown",
+    "build": "vp pack",
     "check-types": "tsc --noEmit",
-    "dev": "tsdown --watch",
+    "dev": "vp pack --watch",
     "test": "vitest",
     "test:coverage": "vitest run --coverage"
   },
@@ -63,8 +63,8 @@
     "@vitest/coverage-v8": "4.1.8",
     "better-auth": "1.7.6",
     "publint": "0.3.24",
-    "tsdown": "0.23.0",
     "typescript": "5.9.3",
+    "vite-plus": "1.8.0",
     "vitest": "4.1.8",
     "zod": "4.6.5"
   },
