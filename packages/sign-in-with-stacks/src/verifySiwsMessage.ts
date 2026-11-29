@@ -52,8 +52,12 @@ export function verifySiwsMessage(
   } = parameters;
 
   const parsed = parseSiwsMessage(message);
-  if (!parsed.address) return false;
-  if (!parsed.chainId) return false;
+  if (!parsed.address) {
+    return false;
+  }
+  if (!parsed.chainId) {
+    return false;
+  }
 
   const isValid = validateSiwsMessage({
     address,
@@ -63,7 +67,9 @@ export function verifySiwsMessage(
     scheme,
     time,
   });
-  if (!isValid) return false;
+  if (!isValid) {
+    return false;
+  }
 
   // A malformed signature or one that recovers no public key makes the
   // `@stacks` helpers throw; it is not a valid signature.

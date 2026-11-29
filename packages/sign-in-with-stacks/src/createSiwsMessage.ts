@@ -48,7 +48,7 @@ export function createSiwsMessage(
   // Validate fields
   {
     // Required fields
-    if (!Number.isInteger(chainId) || chainId < 1 || chainId > 4294967295)
+    if (!Number.isInteger(chainId) || chainId < 1 || chainId > 4294967295) {
       throw new SiwsInvalidMessageFieldError({
         field: "chainId",
         metaMessages: [
@@ -59,6 +59,7 @@ export function createSiwsMessage(
           `Provided value: ${chainId}`,
         ],
       });
+    }
     // `domain` is an RFC 3986 authority: optional userinfo, then a host name,
     // IPv4 address, `localhost` or IP-literal, then an optional port.
     const host = domain.replace(userinfoRegex, "");
@@ -68,7 +69,7 @@ export function createSiwsMessage(
       ipRegex.test(host) ||
       localhostRegex.test(host) ||
       (ipLiteral && isIpLiteral(ipLiteral[1]!))
-    ))
+    )) {
       throw new SiwsInvalidMessageFieldError({
         field: "domain",
         metaMessages: [
@@ -78,8 +79,9 @@ export function createSiwsMessage(
           `Provided value: ${domain}`,
         ],
       });
+    }
     // `RegExp.test` coerces `undefined` to the valid nonce `"undefined"`.
-    if (typeof nonce !== "string" || !nonceRegex.test(nonce))
+    if (typeof nonce !== "string" || !nonceRegex.test(nonce)) {
       throw new SiwsInvalidMessageFieldError({
         field: "nonce",
         metaMessages: [
@@ -89,7 +91,8 @@ export function createSiwsMessage(
           `Provided value: ${nonce}`,
         ],
       });
-    if (!isUri(uri))
+    }
+    if (!isUri(uri)) {
       throw new SiwsInvalidMessageFieldError({
         field: "uri",
         metaMessages: [
@@ -99,7 +102,8 @@ export function createSiwsMessage(
           `Provided value: ${uri}`,
         ],
       });
-    if (version !== "1")
+    }
+    if (version !== "1") {
       throw new SiwsInvalidMessageFieldError({
         field: "version",
         metaMessages: [
@@ -108,9 +112,10 @@ export function createSiwsMessage(
           `Provided value: ${version}`,
         ],
       });
+    }
 
     // Optional fields
-    if (scheme && !schemeRegex.test(scheme))
+    if (scheme && !schemeRegex.test(scheme)) {
       throw new SiwsInvalidMessageFieldError({
         field: "scheme",
         metaMessages: [
@@ -120,10 +125,11 @@ export function createSiwsMessage(
           `Provided value: ${scheme}`,
         ],
       });
+    }
     // `parseSiwsMessage` rejects a message where either field has a line
     // break, and a line break in `requestId` would start a new field.
     const statement = parameters.statement;
-    if (statement && lineBreakRegex.test(statement))
+    if (statement && lineBreakRegex.test(statement)) {
       throw new SiwsInvalidMessageFieldError({
         field: "statement",
         metaMessages: [
@@ -132,7 +138,8 @@ export function createSiwsMessage(
           `Provided value: ${statement}`,
         ],
       });
-    if (requestId && lineBreakRegex.test(requestId))
+    }
+    if (requestId && lineBreakRegex.test(requestId)) {
       throw new SiwsInvalidMessageFieldError({
         field: "requestId",
         metaMessages: [
@@ -141,30 +148,40 @@ export function createSiwsMessage(
           `Provided value: ${requestId}`,
         ],
       });
+    }
   }
 
   // Construct message
   const address = getAddress(parameters.address);
   const origin = (() => {
-    if (scheme) return `${scheme}://${domain}`;
+    if (scheme) {
+      return `${scheme}://${domain}`;
+    }
     return domain;
   })();
   const statement = (() => {
-    if (!parameters.statement) return "";
+    if (!parameters.statement) {
+      return "";
+    }
     return `${parameters.statement}\n`;
   })();
   const prefix = `${origin} wants you to sign in with your Stacks account:\n${address}\n\n${statement}`;
 
   let suffix = `URI: ${uri}\nVersion: ${version}\nChain ID: ${chainId}\nNonce: ${nonce}\nIssued At: ${issuedAt.toISOString()}`;
 
-  if (expirationTime)
+  if (expirationTime) {
     suffix += `\nExpiration Time: ${expirationTime.toISOString()}`;
-  if (notBefore) suffix += `\nNot Before: ${notBefore.toISOString()}`;
-  if (requestId) suffix += `\nRequest ID: ${requestId}`;
+  }
+  if (notBefore) {
+    suffix += `\nNot Before: ${notBefore.toISOString()}`;
+  }
+  if (requestId) {
+    suffix += `\nRequest ID: ${requestId}`;
+  }
   if (resources) {
     let content = "\nResources:";
     for (const resource of resources) {
-      if (!isUri(resource))
+      if (!isUri(resource)) {
         throw new SiwsInvalidMessageFieldError({
           field: "resources",
           metaMessages: [
@@ -174,6 +191,7 @@ export function createSiwsMessage(
             `Provided value: ${resource}`,
           ],
         });
+      }
       content += `\n- ${resource}`;
     }
     suffix += content;

@@ -311,10 +311,11 @@ test("behavior: invalid domain", () => {
     "[::cafe",
     "[::1:2:3:4:5:6:7:8]",
     "[::0.0.0.256]",
-  ])
+  ]) {
     expect(() => createSiwsMessage({ ...message, domain })).toThrow(
       'Invalid Sign-In with Stacks message field "domain".',
     );
+  }
 });
 
 test("behavior: invalid nonce", () => {
@@ -398,10 +399,11 @@ test("behavior: invalid statement", () => {
     bar]
   `);
 
-  for (const statement of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"])
+  for (const statement of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"]) {
     expect(() => createSiwsMessage({ ...message, statement })).toThrow(
       "Statement must not include a line break.",
     );
+  }
 });
 
 test("behavior: invalid requestId", () => {
@@ -417,10 +419,11 @@ test("behavior: invalid requestId", () => {
     - https://example.com/admin]
   `);
 
-  for (const requestId of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"])
+  for (const requestId of ["foo\rbar", "foo\u2028bar", "foo\u2029bar"]) {
     expect(() => createSiwsMessage({ ...message, requestId })).toThrow(
       "Request ID must not include a line break.",
     );
+  }
 });
 
 test("behavior: invalid resources", () => {

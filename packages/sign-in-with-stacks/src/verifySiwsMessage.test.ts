@@ -188,6 +188,7 @@ test("behavior: malformed signature", async () => {
   });
 
   // Not hex, too short, and the right length but no recoverable public key.
-  for (const signature of ["zz", "00", "00".repeat(65)])
+  for (const signature of ["zz", "00", "00".repeat(65)]) {
     expect(verifySiwsMessage({ message, signature })).toBe(false);
+  }
 });

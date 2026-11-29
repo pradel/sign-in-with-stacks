@@ -428,7 +428,9 @@ export const siws = (options: SIWSPluginOptions) => {
               },
             });
           } catch (error) {
-            if (isAPIError(error)) throw error;
+            if (isAPIError(error)) {
+              throw error;
+            }
             throw new APIError("UNAUTHORIZED", {
               message: "Something went wrong. Please try again later.",
               error: error instanceof Error ? error.message : "Unknown error",

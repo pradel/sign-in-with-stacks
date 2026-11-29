@@ -40,13 +40,18 @@ export class BaseError extends Error {
 
   constructor(shortMessage: string, args: BaseErrorParameters = {}) {
     const details = (() => {
-      if (args.cause instanceof BaseError) return args.cause.details;
-      if (args.cause?.message) return args.cause.message;
+      if (args.cause instanceof BaseError) {
+        return args.cause.details;
+      }
+      if (args.cause?.message) {
+        return args.cause.message;
+      }
       return args.details!;
     })();
     const docsPath = (() => {
-      if (args.cause instanceof BaseError)
+      if (args.cause instanceof BaseError) {
         return args.cause.docsPath || args.docsPath;
+      }
       return args.docsPath;
     })();
     const docsUrl = errorConfig.getDocsUrl?.({ ...args, docsPath });
@@ -83,13 +88,16 @@ function walk(
   err: unknown,
   fn?: ((err: unknown) => boolean) | undefined,
 ): unknown {
-  if (fn?.(err)) return err;
+  if (fn?.(err)) {
+    return err;
+  }
   if (
     err &&
     typeof err === "object" &&
     "cause" in err &&
     err.cause !== undefined
-  )
+  ) {
     return walk(err.cause, fn);
+  }
   return fn ? null : err;
 }

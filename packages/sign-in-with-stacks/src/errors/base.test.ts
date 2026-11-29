@@ -170,7 +170,9 @@ test("setErrorConfig", () => {
 
   setErrorConfig({
     getDocsUrl({ name }) {
-      if (name === "FooError") return "https://sweetlib.com/xyz";
+      if (name === "FooError") {
+        return "https://sweetlib.com/xyz";
+      }
       return undefined;
     },
   });

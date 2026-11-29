@@ -5,8 +5,12 @@ const siwsDateTimeRegex =
 
 function isValidSiwsDateTime(value: string): boolean {
   const match = value.match(siwsDateTimeRegex);
-  if (!match) return false;
-  if (Number.isNaN(new Date(value).getTime())) return false;
+  if (!match) {
+    return false;
+  }
+  if (Number.isNaN(new Date(value).getTime())) {
+    return false;
+  }
   // JS Date rolls over out-of-range parts (`2023-02-30` becomes March 2), so
   // check that each part survives a round trip.
   const [year, month, day, hour, minute, second] = match
@@ -27,7 +31,9 @@ function isValidSiwsDateTime(value: string): boolean {
 function parseSiwsDateTime(value: string): Date {
   // Reject non-RFC-3339 datetime strings before Date coercion
   // (JS Date accepts many non-SIWS forms that would otherwise look "valid").
-  if (!isValidSiwsDateTime(value)) return new Date(Number.NaN);
+  if (!isValidSiwsDateTime(value)) {
+    return new Date(Number.NaN);
+  }
   return new Date(value);
 }
 
@@ -51,15 +57,18 @@ export function parseSiwsMessage(
     const section = message
       .slice(message.indexOf("\n\n") + 2, suffixMatch.index)
       .replace(/\n\n?$/, "");
-    if (/[\r\n\u2028\u2029]/.test(section)) return {};
+    if (/[\r\n\u2028\u2029]/.test(section)) {
+      return {};
+    }
   }
   // Text after the suffix is out of order or not part of SIWS (such as an
   // `Expiration Time` after `Not Before`), so the parsed fields would omit it.
   if (
     suffixMatch &&
     suffixMatch.index! + suffixMatch[0].length !== message.length
-  )
+  ) {
     return {};
+  }
   const { scheme, statement, ...prefix } = (prefixMatch?.groups ?? {}) as {
     address: string;
     domain: string;
