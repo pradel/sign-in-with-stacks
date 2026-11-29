@@ -456,6 +456,25 @@ describe("verify endpoint", () => {
     expect(res.status).toBe(400);
   });
 
+  test("rejects an oversized message or signature without consuming the nonce", async () => {
+    const auth = await createTestInstance();
+    const nonce = await getNonceFromApi(auth);
+    const message = createMessage({ nonce });
+    const signature = signMessage(message, account.privateKey);
+
+    for (const body of [
+      { message: message + "\n".repeat(8192), signature },
+      { message, signature: signature + "0".repeat(1024) },
+    ]) {
+      const res = await postJson(auth, "/siws/verify", body);
+      expect(res.status).toBe(400);
+    }
+
+    // The nonce is still unused, so the valid request signs in.
+    const result = await verifyWithApi(auth, { message, signature });
+    expect(result.success).toBe(true);
+  });
+
   test("prevents nonce reuse", async () => {
     const auth = await createTestInstance();
     const nonce = await getNonceFromApi(auth);

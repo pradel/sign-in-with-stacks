@@ -51,6 +51,13 @@ const SIWS_NONCE_MAX_LENGTH =
   SIWS_VERIFICATION_IDENTIFIER_PREFIX.length;
 const SIWS_NONCE_ALPHANUMERIC_REGEX = /^[a-zA-Z0-9]+$/;
 const SIWS_MAX_CHAIN_ID = 4294967295;
+// The verify endpoint parses the message before any authentication, so its
+// length is bounded. A SIWS message is usually under 1,000 characters; this
+// leaves room for a long statement and many resources. A Stacks RSV signature
+// is 130 hex characters; the limit leaves room for custom `verifyMessage`
+// formats.
+const SIWS_MESSAGE_MAX_LENGTH = 8192;
+const SIWS_SIGNATURE_MAX_LENGTH = 1024;
 
 const isValidSiwsNonce = (nonce: string | undefined): nonce is string =>
   typeof nonce === "string" &&
@@ -121,8 +128,8 @@ export const siws = (options: SIWSPluginOptions) => {
           method: "POST",
           body: z
             .object({
-              message: z.string().min(1),
-              signature: z.string().min(1),
+              message: z.string().min(1).max(SIWS_MESSAGE_MAX_LENGTH),
+              signature: z.string().min(1).max(SIWS_SIGNATURE_MAX_LENGTH),
               email: z.email().optional(),
             })
             .strict()
