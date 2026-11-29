@@ -1,28 +1,16 @@
-const size = 256;
-let index = size;
-let buffer: string;
-
-function uid(length = 11) {
-  if (!buffer || index + length > size * 2) {
-    buffer = "";
-    index = 0;
-    for (let i = 0; i < size; i++) {
-      buffer += ((256 + Math.random() * 256) | 0).toString(16).substring(1);
-    }
-  }
-  return buffer.substring(index, index++ + length);
-}
+import { bytesToHex } from "@stacks/common";
 
 /**
- * @description Generates random SIP-X nonce.
+ * @description Generates a random SIP-X nonce from a cryptographically
+ * secure source.
  *
  * @example
- * const nonce = generateNonce()
+ * const nonce = generateSiwsNonce()
  *
  * @see https://github.com/stacksgov/sips/pull/70
  *
  * @returns A randomly generated SIP-X nonce.
  */
 export function generateSiwsNonce(): string {
-  return uid(96);
+  return bytesToHex(crypto.getRandomValues(new Uint8Array(48)));
 }
