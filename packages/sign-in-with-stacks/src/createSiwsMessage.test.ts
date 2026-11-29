@@ -350,7 +350,7 @@ test("behavior: invalid uri", () => {
 
 test("behavior: invalid version", () => {
   expect(() =>
-    // @ts-expect-error
+    // @ts-expect-error -- `version` only allows "1"; the test passes "2" on purpose.
     createSiwsMessage({ ...message, version: "2" }),
   ).toThrowErrorMatchingInlineSnapshot(`
     [SiwsInvalidMessageFieldError: Invalid Sign-In with Stacks message field "version".
