@@ -6,7 +6,7 @@
     "build": "vp run -r --cache build",
     "check-types": "vp run -r --cache check-types",
     "dev": "vp run -r --parallel dev",
-    "lint": "vp lint && vp run -r --cache lint",
+    "lint": "vp run --cache sign-in-with-stacks#build && vp lint && vp run -r --cache lint",
     "test": "vp run -r --cache test",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
