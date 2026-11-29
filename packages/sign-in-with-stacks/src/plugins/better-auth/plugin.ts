@@ -35,10 +35,12 @@ export interface SIWSPluginOptions {
   getNonce?: () => Promise<string>;
   // Function to verify the SIWS message signature. Defaults to the built-in Stacks verifier
   verifyMessage?:
-    ((args: SIWSVerifyMessageArgs) => Promise<boolean>) | undefined;
+    | ((args: SIWSVerifyMessageArgs) => Promise<boolean>)
+    | undefined;
   // Function to resolve a display name and avatar for a new wallet user
   resolveProfile?:
-    ((args: ResolveProfileArgs) => Promise<ResolveProfileResult>) | undefined;
+    | ((args: ResolveProfileArgs) => Promise<ResolveProfileResult>)
+    | undefined;
   // Custom schema for the plugin's walletAddress table
   schema?: InferOptionSchema<typeof schema> | undefined;
 }

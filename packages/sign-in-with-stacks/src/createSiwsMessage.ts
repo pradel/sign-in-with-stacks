@@ -9,7 +9,8 @@ export type CreateSiwsMessageParameters = SiwsMessage;
 export type CreateSiwsMessageReturnType = string;
 
 export type CreateSiwsMessageErrorType =
-  InvalidAddressErrorType | SiwsInvalidMessageFieldErrorType;
+  | InvalidAddressErrorType
+  | SiwsInvalidMessageFieldErrorType;
 
 /**
  * @description Creates SIP-X formatted message.
@@ -62,12 +63,14 @@ export function createSiwsMessage(
     // IPv4 address, `localhost` or IP-literal, then an optional port.
     const host = domain.replace(userinfoRegex, "");
     const ipLiteral = host.match(ipLiteralRegex);
-    if (!(
-      domainRegex.test(host) ||
-      ipRegex.test(host) ||
-      localhostRegex.test(host) ||
-      (ipLiteral && isIpLiteral(ipLiteral[1]))
-    )) {
+    if (
+      !(
+        domainRegex.test(host) ||
+        ipRegex.test(host) ||
+        localhostRegex.test(host) ||
+        (ipLiteral && isIpLiteral(ipLiteral[1]))
+      )
+    ) {
       throw new SiwsInvalidMessageFieldError({
         field: "domain",
         metaMessages: [
