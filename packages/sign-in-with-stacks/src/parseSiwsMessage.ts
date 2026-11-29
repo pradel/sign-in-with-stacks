@@ -69,21 +69,17 @@ export function parseSiwsMessage(
   ) {
     return {};
   }
+  // The patterns define these named groups; TypeScript types `groups` as a
+  // plain string record, so the assertions name them.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see above
   const { scheme, statement, ...prefix } = (prefixMatch?.groups ?? {}) as {
     address: string;
     domain: string;
     scheme?: string;
     statement?: string;
   };
-  const {
-    chainId,
-    expirationTime,
-    issuedAt,
-    notBefore,
-    requestId,
-    resources: resources_,
-    ...suffix
-  } = (suffixMatch?.groups ?? {}) as {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see above
+  const suffixGroups = (suffixMatch?.groups ?? {}) as {
     chainId: string;
     expirationTime?: string;
     issuedAt?: string;
@@ -94,6 +90,15 @@ export function parseSiwsMessage(
     uri: string;
     version: "1";
   };
+  const {
+    chainId,
+    expirationTime,
+    issuedAt,
+    notBefore,
+    requestId,
+    resources: resources_,
+    ...suffix
+  } = suffixGroups;
   const parsed: Prettify<ExactPartial<SiwsMessage>> = { ...prefix, ...suffix };
   if (chainId) {
     parsed.chainId = Number(chainId);
