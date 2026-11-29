@@ -229,6 +229,19 @@ describe("nonce endpoint", () => {
     });
     await expect(getNonceFromApi(auth)).rejects.toThrow(/getNonce/);
   });
+
+  test("fails when the nonce can't be stored", async () => {
+    // A `verification.create.before` hook returning false vetoes the write.
+    const auth = await createTestInstance(undefined, {
+      databaseHooks: {
+        verification: { create: { before: async () => false } },
+      },
+    });
+    const res = await postJson(auth, "/siws/nonce", {});
+    expect(res.status).toBe(500);
+    const json = (await res.json()) as { code?: string };
+    expect(json.code).toBe("FAILED_TO_CREATE_VERIFICATION");
+  });
 });
 
 describe("verify endpoint", () => {
@@ -661,6 +674,53 @@ describe("verify endpoint", () => {
 
     const sessionsAfter = await ctx.adapter.findMany({ model: "session" });
     expect(sessionsAfter.length).toBe(sessionsBefore.length);
+  });
+
+  test("rolls back a failed sign-up without exposing the cause", async () => {
+    let failAccountCreation = true;
+    const logged: Array<{ level: string; message: string }> = [];
+    const auth = await createTestInstance(undefined, {
+      databaseHooks: {
+        account: {
+          create: {
+            before: async () => {
+              if (failAccountCreation) {
+                throw new Error("account store unavailable");
+              }
+            },
+          },
+        },
+      },
+      logger: {
+        log: (level, message) => {
+          logged.push({ level, message });
+        },
+      },
+    });
+
+    const nonce = await getNonceFromApi(auth);
+    const message = createMessage({ nonce });
+    const signature = signMessage(message, account.privateKey);
+    const res = await postJson(auth, "/siws/verify", { message, signature });
+    expect(res.status).toBe(401);
+    expect(await res.text()).not.toContain("account store unavailable");
+    expect(logged).toContainEqual({
+      level: "error",
+      message: "Failed to verify SIWS message",
+    });
+
+    // The user and wallet address created before the failure are rolled back.
+    const ctx = await auth.$context;
+    expect(await ctx.adapter.findMany({ model: "user" })).toHaveLength(0);
+    expect(await ctx.adapter.findMany({ model: "walletAddress" })).toHaveLength(
+      0,
+    );
+
+    // So the wallet can still sign up.
+    failAccountCreation = false;
+    const result = await signIn(auth);
+    expect(result.success).toBe(true);
+    expect(await ctx.adapter.findMany({ model: "user" })).toHaveLength(1);
   });
 });
 

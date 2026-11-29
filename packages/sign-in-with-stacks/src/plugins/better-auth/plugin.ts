@@ -1,3 +1,7 @@
+import {
+  getCurrentAdapter,
+  runWithTransaction,
+} from "@better-auth/core/context";
 import { createPlaceholderEmail } from "@better-auth/core/utils/email";
 import type { BetterAuthPlugin, InferOptionSchema, User } from "better-auth";
 import { APIError, createAuthEndpoint, isAPIError } from "better-auth/api";
@@ -113,12 +117,22 @@ export const siws = (options: SIWSPluginOptions) => {
             });
           }
 
-          // Store nonce with 15-minute expiration
-          await ctx.context.internalAdapter.createVerificationValue({
-            identifier: `${SIWS_VERIFICATION_IDENTIFIER_PREFIX}${nonce}`,
-            value: nonce,
-            expiresAt: new Date(Date.now() + 15 * 60 * 1000),
-          });
+          // Store nonce with 15-minute expiration. A `verification.create.before`
+          // database hook can veto this, and a nonce that wasn't stored can
+          // never be verified.
+          const verification =
+            await ctx.context.internalAdapter.createVerificationValue({
+              identifier: `${SIWS_VERIFICATION_IDENTIFIER_PREFIX}${nonce}`,
+              value: nonce,
+              expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+            });
+          if (!verification) {
+            throw new APIError("INTERNAL_SERVER_ERROR", {
+              message: "Unable to create verification",
+              status: 500,
+              code: "FAILED_TO_CREATE_VERIFICATION",
+            });
+          }
 
           return ctx.json({ nonce });
         },
@@ -328,15 +342,44 @@ export const siws = (options: SIWSPluginOptions) => {
               const { name, avatar } =
                 (await options.resolveProfile?.({ walletAddress })) ?? {};
 
+              // Create the user, its wallet address and its account together,
+              // so a failure doesn't leave a user behind that the wallet could
+              // never sign in to again.
               const createSIWSUser = (newUserEmail: string) =>
-                ctx.context.internalAdapter.createUser(
-                  {
-                    name: name ?? walletAddress,
-                    email: newUserEmail,
-                    image: avatar ?? "",
-                  },
-                  { method: "siws" },
-                );
+                runWithTransaction(ctx.context.adapter, async () => {
+                  const createdUser =
+                    await ctx.context.internalAdapter.createUser(
+                      {
+                        name: name ?? walletAddress,
+                        email: newUserEmail,
+                        image: avatar ?? "",
+                      },
+                      { method: "siws" },
+                    );
+                  const adapter = await getCurrentAdapter(ctx.context.adapter);
+
+                  // Create wallet address record
+                  await adapter.create<WalletAddress>({
+                    model: "walletAddress",
+                    data: {
+                      userId: createdUser.id,
+                      address: walletAddress,
+                      chainId,
+                      isPrimary: true, // First address is primary
+                      createdAt: new Date(),
+                    },
+                  });
+
+                  // Create account record for wallet authentication
+                  await ctx.context.internalAdapter.createAccount({
+                    userId: createdUser.id,
+                    providerId: "siws",
+                    accountId: `${walletAddress}:${chainId}`,
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                  });
+                  return createdUser;
+                });
 
               try {
                 user = await createSIWSUser(userEmail);
@@ -348,7 +391,20 @@ export const siws = (options: SIWSPluginOptions) => {
                   await ctx.context.internalAdapter.findUserByEmail(
                     normalizedEmail,
                   );
-                if (!claimedUser) {
+                // A registered wallet means this sign-up already committed.
+                const registeredWallet =
+                  await ctx.context.adapter.findOne<WalletAddress>({
+                    model: "walletAddress",
+                    where: [
+                      {
+                        field: "address",
+                        operator: "eq",
+                        value: walletAddress,
+                      },
+                      { field: "chainId", operator: "eq", value: chainId },
+                    ],
+                  });
+                if (!claimedUser || registeredWallet) {
                   throw error;
                 }
                 userEmail = walletEmail;
@@ -360,27 +416,6 @@ export const siws = (options: SIWSPluginOptions) => {
                     .catch(() => {});
                 }
               }
-
-              // Create wallet address record
-              await ctx.context.adapter.create<WalletAddress>({
-                model: "walletAddress",
-                data: {
-                  userId: user.id,
-                  address: walletAddress,
-                  chainId,
-                  isPrimary: true, // First address is primary
-                  createdAt: new Date(),
-                },
-              });
-
-              // Create account record for wallet authentication
-              await ctx.context.internalAdapter.createAccount({
-                userId: user.id,
-                providerId: "siws",
-                accountId: `${walletAddress}:${chainId}`,
-                createdAt: new Date(),
-                updatedAt: new Date(),
-              });
             } else {
               // User exists, but check if this specific address/chain combo exists
               if (!existingWalletAddress) {
@@ -433,9 +468,11 @@ export const siws = (options: SIWSPluginOptions) => {
             if (isAPIError(error)) {
               throw error;
             }
+            // Log the cause instead of returning it: it can include database
+            // errors.
+            ctx.context.logger.error("Failed to verify SIWS message", error);
             throw new APIError("UNAUTHORIZED", {
               message: "Something went wrong. Please try again later.",
-              error: error instanceof Error ? error.message : "Unknown error",
               status: 401,
             });
           }
