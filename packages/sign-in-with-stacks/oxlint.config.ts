@@ -7,7 +7,6 @@ export default defineConfig({
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
     // Temporarily off while the codebase is migrated to the preset.
-    "no-useless-escape": "off",
     "quality/no-conditional-empty-object-spread": "off",
     "quality/no-unknown-returns": "off",
     "quality/no-unsafe-dictionary-type": "off",

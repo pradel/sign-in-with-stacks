@@ -9,7 +9,7 @@ export function isUri(value: string): boolean | string {
   // based on https://github.com/ogt/valid-url
 
   // check for illegal characters
-  if (/[^a-z0-9\:\/\?\#\[\]\@\!\$\&\'\(\)\*\+\,\;\=\.\-\_\~\%]/i.test(value)) {
+  if (/[^a-z0-9:/?#[\]@!$&'()*+,;=.\-_~%]/i.test(value)) {
     return false;
   }
 
@@ -55,7 +55,7 @@ export function isUri(value: string): boolean | string {
   }
 
   // scheme must begin with a letter, then consist of letters, digits, +, ., or -
-  if (!/^[a-z][a-z0-9\+\-\.]*$/.test(scheme.toLowerCase())) {
+  if (!/^[a-z][a-z0-9+\-.]*$/.test(scheme.toLowerCase())) {
     return false;
   }
 
@@ -110,7 +110,7 @@ const ipv4Regex = new RegExp(`^${decOctet}(?:\\.${decOctet}){3}$`);
 
 function splitUri(value: string): RegExpMatchArray {
   return value.match(
-    /(?:([^:\/?#]+):)?(?:\/\/([^\/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?/,
+    /(?:([^:/?#]+):)?(?:\/\/([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?/,
   )!;
 }
 
