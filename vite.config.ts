@@ -14,6 +14,8 @@ export default defineConfig({
     ignorePatterns: cloudflare.ignorePatterns,
     options: {
       typeAware: true,
+      // Report TypeScript errors with the lint results, through tsrs.
+      typeCheck: true,
     },
     overrides: [
       {

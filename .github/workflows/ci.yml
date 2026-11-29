@@ -29,11 +29,8 @@ jobs:
       - name: Check formatting
         run: vp run format:check
 
-      - name: Lint
+      - name: Lint and check types
         run: vp run lint
-
-      - name: Check types
-        run: vp run check-types
 
       - name: Build
         run: vp run build

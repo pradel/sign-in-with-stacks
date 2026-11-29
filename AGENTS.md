@@ -29,11 +29,8 @@ pnpm build
 pnpm format
 pnpm format:check
 
-# Lint
+# Lint and check types (type errors are reported by `vp lint`)
 pnpm lint
-
-# Check types
-pnpm check-types
 
 # Run all tests
 pnpm test

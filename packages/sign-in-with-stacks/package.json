@@ -48,7 +48,6 @@
   ],
   "scripts": {
     "build": "vp pack",
-    "check-types": "tsc --noEmit",
     "dev": "vp pack --watch",
     "test": "vp test",
     "test:coverage": "vp test run --coverage"
