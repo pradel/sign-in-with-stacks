@@ -1,5 +1,31 @@
 # sign-in-with-stacks
 
+## 0.4.2
+
+### Patch Changes
+
+- [#44](https://github.com/pradel/sign-in-with-stacks/pull/44) [`be3481f`](https://github.com/pradel/sign-in-with-stacks/commit/be3481f02fb273afe8fe918e6f46c7919c51fc6b) Thanks [@pradel](https://github.com/pradel)! - Tighten the types of the error classes. `details` on `SiwsInvalidMessageFieldError` and the other errors is typed `string | undefined`, which is what it holds for an error created without details. `walk()` follows `cause` only through `Error` instances, matching its `Error` return type.
+
+- [#39](https://github.com/pradel/sign-in-with-stacks/pull/39) [`ed36320`](https://github.com/pradel/sign-in-with-stacks/commit/ed36320b611d13ba365532f09299175da03e23f3) Thanks [@pradel](https://github.com/pradel)! - Reject line breaks in the `statement` and `requestId` of `createSiwsMessage`, and a missing `nonce`. A `requestId` with a line break added lines to the signed message, such as a `Resources` section that `parseSiwsMessage` read back as part of it. A statement with `\r`, U+2028 or U+2029 was accepted, but `parseSiwsMessage` rejects the resulting message, so it could never be verified. A missing `nonce` passed the nonce check as the text `undefined` and produced `Nonce: undefined`. All three now throw `SiwsInvalidMessageFieldError`.
+
+- [#40](https://github.com/pradel/sign-in-with-stacks/pull/40) [`013d483`](https://github.com/pradel/sign-in-with-stacks/commit/013d4838f472192fedc3f4add031e95fc9df09f2) Thanks [@pradel](https://github.com/pradel)! - Reject impossible dates and a comma in the domain in `parseSiwsMessage`. A date such as `2023-02-30T00:00:00Z` rolled over into another day (March 2) instead of being rejected; it now parses as an Invalid Date, which `validateSiwsMessage` and `verifySiwsMessage` reject. The domain pattern read `+-.` as a character range that also matches `,`, so a domain such as `ex,ample.com` parsed; it no longer does.
+
+- [#35](https://github.com/pradel/sign-in-with-stacks/pull/35) [`ecde417`](https://github.com/pradel/sign-in-with-stacks/commit/ecde41701b091c9f7d145162ce005302e7ff0a17) Thanks [@pradel](https://github.com/pradel)! - Generate nonces from a cryptographically secure source. `generateSiwsNonce` built nonces from `Math.random`, and each call returned the previous nonce shifted by one character, so anyone who saw one nonce could guess the next in at most 16 tries. It now returns 48 bytes from `crypto.getRandomValues` as 96 hex characters, the same format as before.
+
+- [#41](https://github.com/pradel/sign-in-with-stacks/pull/41) [`5fcb6e6`](https://github.com/pradel/sign-in-with-stacks/commit/5fcb6e634a02fe8f9b3d23ba66907b880e416818) Thanks [@pradel](https://github.com/pradel)! - Accept every RFC 3986 authority as a SIWS domain, and harden the remaining helpers:
+
+  - `createSiwsMessage` and `parseSiwsMessage` accept domains with userinfo (`user@example.com`) or an IPv6 or IPvFuture host (`[::1]:3000`), and `createSiwsMessage` accepts punycode top-level domains such as `example.xn--p1ai`. `createSiwsMessage` now rejects domain labels longer than 63 characters.
+  - `isUri`, used for `uri` and `resources`, rejects a malformed IPv6 host such as `https://[zz]/`.
+  - `parseSiwsMessage` keeps an empty statement or Request ID as `""` instead of dropping it.
+  - `verifySiwsMessage` returns `false` for a malformed signature instead of throwing.
+  - `parseSiwsMessage` is exported from the package entry point.
+
+- [#42](https://github.com/pradel/sign-in-with-stacks/pull/42) [`d7393e5`](https://github.com/pradel/sign-in-with-stacks/commit/d7393e57765ad10fe46f344a7f136426a80703b4) Thanks [@pradel](https://github.com/pradel)! - Limit the size of the better-auth plugin's verify request. `/siws/verify` accepted a `message` and `signature` of any length and parsed the message before any authentication. It now rejects a `message` longer than 8,192 characters or a `signature` longer than 1,024 characters with a `400`, before parsing.
+
+- [#38](https://github.com/pradel/sign-in-with-stacks/pull/38) [`83e6499`](https://github.com/pradel/sign-in-with-stacks/commit/83e6499ad54cbfd071159f5ba465546bbe373dd7) Thanks [@pradel](https://github.com/pradel)! - Reject SIWS messages whose signed text differs from the parsed fields. `parseSiwsMessage` read fields written in a multi-line statement in place of the real ones, and dropped text after the last field, so a signed `Expiration Time` placed after `Not Before` was ignored and the message never expired. It now returns no fields for these messages, so `verifySiwsMessage` and the better-auth plugin reject them. Parsing a long input without the message fields also took time quadratic in its length, which let one request to the better-auth verify endpoint block the server; it is now linear.
+
+- [#37](https://github.com/pradel/sign-in-with-stacks/pull/37) [`bbcfb83`](https://github.com/pradel/sign-in-with-stacks/commit/bbcfb8375d7a46f942cdc34bed0f17607bd32c98) Thanks [@pradel](https://github.com/pradel)! - Check every message field in `validateSiwsMessage` and `verifySiwsMessage`. They accepted a message with a nonce shorter than 8 alphanumeric characters, a version other than `1`, a `uri` or resource that is not an RFC 3986 URI, or an `Issued At` that is not a valid date. They now return `false` for those messages. A message without a scheme now matches an expected `scheme` of `https`, as the SIWS format assumes HTTPS when the scheme is omitted; it previously never matched.
+
 ## 0.4.1
 
 ### Patch Changes
